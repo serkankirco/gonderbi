@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Urunler>
+  <Urun>
+    <StokKodu>DMO-KLF-001</StokKodu>
+    <Barkod>8690000000017</Barkod>
+    <UrunAdi>Silikon Telefon Kılıfı Şeffaf</UrunAdi>
+    <Aciklama><![CDATA[<p>Darbeye dayanıklı şeffaf silikon kılıf.</p>]]></Aciklama>
+    <Marka>DemoCase</Marka>
+    <Kategori>Elektronik &gt; Telefon Aksesuarları &gt; Kılıf</Kategori>
+    <AlisFiyati>89,90</AlisFiyati>
+    <ParaBirimi>TRY</ParaBirimi>
+    <KDV>20</KDV>
+    <Stok>150</Stok>
+    <ModelKodu>KLF-SEF</ModelKodu>
+    <Resimler>
+      <Resim>https://cdn.demo-tedarik.test/img/klf-001-1.jpg</Resim>
+      <Resim>https://cdn.demo-tedarik.test/img/klf-001-2.jpg</Resim>
+    </Resimler>
+  </Urun>
+  <Urun>
+    <StokKodu>DMO-SRJ-020</StokKodu>
+    <Barkod>8690000000024</Barkod>
+    <UrunAdi>20W USB-C Hızlı Şarj Adaptörü</UrunAdi>
+    <Aciklama>PD 3.0 destekli 20W adaptör.</Aciklama>
+    <Marka>DemoPower</Marka>
+    <Kategori>Elektronik &gt; Telefon Aksesuarları &gt; Şarj Aleti</Kategori>
+    <AlisFiyati>1.249,50</AlisFiyati>
+    <ParaBirimi>TRY</ParaBirimi>
+    <KDV>20</KDV>
+    <Stok>1</Stok>
+    <ModelKodu>SRJ-20W</ModelKodu>
+    <Resimler><Resim>https://cdn.demo-tedarik.test/img/srj-020.jpg</Resim></Resimler>
+  </Urun>
+  <Urun>
+    <StokKodu>DMO-TSH-100</StokKodu>
+    <Barkod></Barkod>
+    <UrunAdi>Basic Pamuklu Tişört</UrunAdi>
+    <Aciklama>%100 pamuk.</Aciklama>
+    <Marka>DemoWear</Marka>
+    <Kategori>Giyim &gt; Erkek &gt; Tişört</Kategori>
+    <AlisFiyati>149,00</AlisFiyati>
+    <ParaBirimi>TRY</ParaBirimi>
+    <KDV>10</KDV>
+    <Stok>0</Stok>
+    <ModelKodu>TSH-BSC</ModelKodu>
+    <Resimler><Resim>https://cdn.demo-tedarik.test/img/tsh-100.jpg</Resim></Resimler>
+    <Varyantlar>
+      <Varyant><VaryantKodu>DMO-TSH-100-S-SYH</VaryantKodu><VaryantBarkod>8690000000031</VaryantBarkod><Beden>S</Beden><Renk>Siyah</Renk><VaryantStok>12</VaryantStok></Varyant>
+      <Varyant><VaryantKodu>DMO-TSH-100-M-SYH</VaryantKodu><VaryantBarkod>8690000000048</VaryantBarkod><Beden>M</Beden><Renk>Siyah</Renk><VaryantStok>30</VaryantStok></Varyant>
+      <Varyant><VaryantKodu>DMO-TSH-100-M-BYZ</VaryantKodu><VaryantBarkod>8690000000055</VaryantBarkod><Beden>M</Beden><Renk>Beyaz</Renk><VaryantStok>0</VaryantStok></Varyant>
+    </Varyantlar>
+  </Urun>
+  <Urun>
+    <!-- Bilerek hatalı: fiyat yok → import_errors -->
+    <StokKodu>DMO-ERR-001</StokKodu>
+    <UrunAdi>Fiyatsız Ürün</UrunAdi>
+    <Kategori>Bilinmeyen &gt; Kategori</Kategori>
+    <Stok>5</Stok>
+  </Urun>
+</Urunler>

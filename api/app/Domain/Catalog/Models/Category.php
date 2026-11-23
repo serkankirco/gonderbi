@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Domain\Catalog\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+/**
+ * Materialized path ağacı. path = ata id'leri + kendi id'si, "/" ile ("1/4/12").
+ */
+class Category extends Model
+{
+    use HasFactory;
+
+    protected $fillable = ['parent_id', 'name', 'slug', 'position', 'is_active'];
+
+    protected $casts = ['is_active' => 'boolean'];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Category $c) {
+            $c->slug = $c->slug ?: Str::slug($c->name);
+            $c->path ??= '';
+        });
+
+        static::saved(function (Category $c) {
+            $parentPath = $c->parent_id ? static::whereKey($c->parent_id)->value('path') : null;
+            $newPath = $parentPath ? "{$parentPath}/{$c->id}" : (string) $c->id;
+            $oldPath = $c->path;
+
+            if ($oldPath === $newPath) {
+                return;
+            }
+
+            static::whereKey($c->id)->update(['path' => $newPath]);
+            $c->path = $newPath;
+            $c->syncOriginalAttribute('path');
+
+            // Alt ağacı taşı (yeni path'i prefix olarak yaz)
+            if ($oldPath !== '') {
+                $prefix = DB::connection()->getPdo()->quote($newPath);
+                static::query()->where('path', 'like', "{$oldPath}/%")->update([
+                    'path' => DB::raw("{$prefix} || substr(path, ".(strlen($oldPath) + 1).')'),
+                ]);
+            }
+        });
+    }
+
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id')->orderBy('position');
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    public function scopeDescendantsOf(Builder $q, Category $c): Builder
+    {
+        return $q->where('path', 'like', "{$c->path}/%");
+    }
+
+    public function scopeRoots(Builder $q): Builder
+    {
+        return $q->whereNull('parent_id');
+    }
+
+    /** "Elektronik > Telefon Aksesuarları > Kılıf" */
+    public function breadcrumb(string $sep = ' > '): string
+    {
+        $ids = array_map('intval', explode('/', $this->path));
+
+        return static::whereIn('id', $ids)->get()
+            ->sortBy(fn ($c) => array_search($c->id, $ids))
+            ->pluck('name')->implode($sep);
+    }
+}
