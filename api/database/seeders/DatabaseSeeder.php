@@ -12,9 +12,15 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             CategorySeeder::class,
-            DemoSupplierSeeder::class,
             PriceRuleSeeder::class,
         ]);
+
+        // Prod'da demo veri ve sabit şifreli admin yok: `php artisan app:create-admin` kullan
+        if (app()->isProduction()) {
+            return;
+        }
+
+        $this->call(DemoSupplierSeeder::class);
 
         $admin = User::firstOrCreate(
             ['email' => 'admin@gonderbi.test'],

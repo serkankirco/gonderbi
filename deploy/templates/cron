@@ -1,0 +1,2 @@
+# /etc/cron.d/gonderbi-scheduler
+* * * * * gonderbi cd __APP_DIR__/api && /usr/bin/php__PHP_VERSION__ artisan schedule:run >> /dev/null 2>&1

@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Cloudflare → Nginx → PHP-FPM: HTTPS ve gerçek IP'yi proxy başlıklarından al.
+        // Uygulama portu dışarı açık değil (yalnız Nginx üzerinden), bu yüzden '*' güvenli.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
