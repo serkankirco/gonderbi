@@ -26,6 +26,13 @@ class Category extends Model
         static::saving(function (Category $c) {
             $c->slug = $c->slug ?: Str::slug($c->name);
             $c->path ??= '';
+
+            if ($c->exists && $c->parent_id && $c->isDirty('parent_id')) {
+                $parentPath = (string) static::whereKey($c->parent_id)->value('path');
+                if ($c->parent_id === $c->id || str_starts_with($parentPath.'/', $c->path.'/')) {
+                    throw new \DomainException('Kategori kendi alt ağacına taşınamaz.');
+                }
+            }
         });
 
         static::saved(function (Category $c) {

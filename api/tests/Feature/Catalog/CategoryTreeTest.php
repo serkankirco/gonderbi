@@ -36,4 +36,13 @@ class CategoryTreeTest extends TestCase
         $this->assertCount(2, Category::descendantsOf($b->fresh())->get());
         $this->assertCount(0, Category::descendantsOf($a->fresh())->get());
     }
+
+    public function test_cannot_move_node_under_its_own_descendant(): void
+    {
+        $a = Category::create(['name' => 'A']);
+        $a1 = Category::create(['name' => 'A1', 'parent_id' => $a->id]);
+
+        $this->expectException(\DomainException::class);
+        $a->update(['parent_id' => $a1->id]);
+    }
 }
