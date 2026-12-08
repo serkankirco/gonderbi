@@ -112,4 +112,36 @@ class ProductImageTest extends TestCase
         $this->assertSame(ProductImage::FAILED, $img->status);
         $this->assertStringContainsString('100x100', $img->error);
     }
+
+    public function test_move_images_to_another_disk(): void
+    {
+        Storage::fake('r2');
+        Http::fake([
+            'cdn.test/3.jpg' => Http::response($this->jpeg(60, 60, [0, 0, 255])),
+            '*' => Http::response($this->jpeg(50, 50)),
+        ]);
+        $p = Product::create(['title' => 'X', 'images' => ['https://cdn.test/1.jpg', 'https://cdn.test/2.jpg']]);
+        app(ProductImageSync::class)->sync($p);
+        [$a, $b] = $p->productImages()->get()->all();
+        $this->assertSame($a->checksum, $b->checksum, 'aynı içerik');
+
+        // Biri kaynakta kaybolmuş olsun
+        $lost = Product::create(['title' => 'Y', 'images' => ['https://cdn.test/3.jpg']]);
+        app(ProductImageSync::class)->sync($lost);
+        $lostImg = $lost->productImages()->first();
+        Storage::disk('public')->delete($lostImg->path);
+
+        $this->artisan('catalog:move-images', ['to' => 'r2'])->assertSuccessful();
+
+        Storage::disk('r2')->assertExists($a->path);
+        Storage::disk('r2')->assertExists(ProductImage::pathFor($a->checksum, 'thumb'));
+        Storage::disk('public')->assertExists($a->path); // kaynak silinmez
+        $this->assertSame(ProductImage::PENDING, $lostImg->fresh()->status, 'kayıp görsel yeniden indirilecek');
+
+        // Disk değişince yeniden indirme yeni diske yazar
+        config(['images.disk' => 'r2']);
+        $this->artisan('catalog:sync-images')->assertSuccessful();
+        $this->assertSame(ProductImage::DONE, $lostImg->fresh()->status);
+        Storage::disk('r2')->assertExists($lostImg->path);
+    }
 }

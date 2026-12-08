@@ -54,6 +54,21 @@ return [
             'report' => false,
         ],
 
+        // Cloudflare R2 (S3 uyumlu). Ürün görselleri: IMAGE_DISK=r2
+        'r2' => [
+            'driver' => 's3',
+            'key' => env('R2_ACCESS_KEY_ID'),
+            'secret' => env('R2_SECRET_ACCESS_KEY'),
+            'region' => 'auto',
+            'bucket' => env('R2_BUCKET'),
+            'endpoint' => env('R2_ENDPOINT'), // https://<hesap-id>.r2.cloudflarestorage.com
+            'url' => env('R2_PUBLIC_URL'),    // https://img.gonderbi.com (bucket'a bağlı özel alan adı)
+            'use_path_style_endpoint' => true,
+            'visibility' => null, // R2 ACL desteklemez; erişim bucket ayarından
+            'throw' => true,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

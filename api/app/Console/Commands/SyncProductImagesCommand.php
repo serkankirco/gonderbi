@@ -19,7 +19,7 @@ class SyncProductImagesCommand extends Command
     public function handle(ProductImageSync $sync): int
     {
         if (! $this->option('status')) {
-            $start = now();
+            $lastExisting = (int) ProductImage::max('id'); // bundan sonrakileri sync zaten kuyruğa atar
             $queued = 0;
             $bar = $this->output->createProgressBar(Product::count());
             Product::query()->select(['id', 'images'])->chunkById(500, function ($products) use ($sync, &$queued, $bar) {
@@ -32,7 +32,7 @@ class SyncProductImagesCommand extends Command
             $this->newLine();
 
             // Eski satırlardan kuyruğu kaybolmuş olanlar (ör. redis temizlendi)
-            $retry = ProductImage::where('created_at', '<', $start)
+            $retry = ProductImage::where('id', '<=', $lastExisting)
                 ->whereIn('status', $this->option('retry-failed') ? [ProductImage::PENDING, ProductImage::FAILED] : [ProductImage::PENDING]);
             $retry->clone()->update(['status' => ProductImage::PENDING, 'attempts' => 0]);
             $retry->clone()->select('id')->chunkById(1000, function ($rows) use (&$queued) {

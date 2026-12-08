@@ -49,7 +49,11 @@ class DownloadProductImage implements ShouldQueue
             } else {
                 $out = $processor->process($bytes);
                 foreach ($out['variants'] as $size => $webp) {
-                    $disk->put(ProductImage::pathFor($checksum, $size), $webp, ['visibility' => 'public']);
+                    // İçerik adresli dosya (checksum) asla değişmez → CDN'de 1 yıl önbellek
+                    $disk->put(ProductImage::pathFor($checksum, $size), $webp, [
+                        'ContentType' => 'image/webp',
+                        'CacheControl' => 'public, max-age=31536000, immutable',
+                    ]);
                 }
                 $meta = ['width' => $out['width'], 'height' => $out['height'], 'bytes' => strlen($out['variants']['main'])];
             }
