@@ -4,6 +4,10 @@
 #
 #   sudo bash /var/www/gonderbi-commerce/deploy/deploy.sh            # git pull + güncelle
 #   sudo bash /var/www/gonderbi-commerce/deploy/deploy.sh --no-pull  # kod zaten yerinde
+#   sudo bash /root/gonderbi-commerce/deploy/deploy.sh --from /root/gonderbi-commerce  # tarball'dan
+#
+# --from: kodu verilen klasörden rsync'ler (.env, storage, vendor korunur).
+# nginx / SSL ayarlarına dokunmaz (provision.sh'yi tekrar koşmak certbot ayarlarını ezer).
 #
 set -euo pipefail
 
@@ -12,13 +16,26 @@ APP_USER="gonderbi"
 PHP_VERSION="${PHP_VERSION:-$(cat /var/www/gonderbi-commerce/.php-version 2>/dev/null || echo 8.4)}"
 PHP="php${PHP_VERSION}"
 PULL=1
-[[ "${1:-}" == "--no-pull" ]] && PULL=0
+FROM=""
+case "${1:-}" in
+  --no-pull) PULL=0 ;;
+  --from) PULL=0; FROM="${2:-}"; [[ -f "$FROM/api/artisan" ]] || { echo "Kaynak bulunamadı: $FROM/api/artisan"; exit 1; } ;;
+esac
 
 [[ $EUID -eq 0 ]] || { echo "root olarak çalıştır (sudo)"; exit 1; }
 cd "$APP_DIR/api"
 
 as_app() { sudo -u "$APP_USER" -H "$@"; }
 artisan() { as_app ${PHP} artisan "$@"; }
+
+if [[ -n "$FROM" && "$(cd "$FROM" && pwd)" != "$APP_DIR" ]]; then
+  echo "==> Kod senkronu: $FROM → $APP_DIR"
+  rsync -a --delete \
+    --exclude '.git' --exclude '.php-version' --exclude 'api/vendor' --exclude 'api/node_modules' \
+    --exclude 'api/.env' --exclude 'api/storage' --exclude 'api/public/storage' \
+    "$FROM"/ "$APP_DIR"/
+  chown -R "$APP_USER:$APP_USER" "$APP_DIR"
+fi
 
 if [[ $PULL -eq 1 ]]; then
   if [[ -d "$APP_DIR/.git" ]]; then

@@ -68,7 +68,16 @@ sudo certbot --nginx -d magaza.gonderbi.com
 
 ## 5. Güncelleme
 
-Yeni kodu aynı şekilde `/root/gonderbi-commerce`'a açıp provision'ı tekrar çalıştır, ya da git reposu varsa:
+**Provision'ı tekrar çalıştırma** — nginx config'ini yeniden yazar, certbot'un SSL ayarı gider.
+
+Tarball ile:
+
+```bash
+rm -rf /root/gonderbi-commerce && mkdir -p /root/gonderbi-commerce && tar -xzf /root/gonderbi-commerce.tar.gz -C /root/gonderbi-commerce
+sudo bash /root/gonderbi-commerce/deploy/deploy.sh --from /root/gonderbi-commerce
+```
+
+Git reposu varsa:
 
 ```bash
 sudo bash /var/www/gonderbi-commerce/deploy/deploy.sh
