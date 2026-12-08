@@ -42,7 +42,7 @@ return [
                 'category_separator' => '>>>',
                 'currency_map' => ['TL' => 'TRY', 'TRL' => 'TRY'],
                 'ignore_brands' => ['Hepsibayi'],
-                // TODO(Faz 0): sale_price KDV dahil mi? Tedarikçiyle teyit et.
+                // sale_price = KDV dahil bayi alış fiyatı (Hepsibayi dokümanı, teyitli)
                 'vat_included' => true,
             ],
         ],
