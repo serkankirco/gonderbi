@@ -12,6 +12,7 @@ use App\Domain\Import\Enums\ImportType;
 use App\Domain\Import\Models\ImportRun;
 use App\Domain\Import\Services\ImportRunner;
 use App\Domain\Pricing\Models\PriceRule;
+use App\Domain\Supply\Models\AttributeMap;
 use App\Domain\Supply\Models\CategoryMap;
 use App\Domain\Supply\Models\Supplier;
 use App\Domain\Supply\Models\SupplierFeed;
@@ -102,6 +103,8 @@ class FeedImportTest extends TestCase
         $this->assertSame(0, SupplierOffer::whereNull('category_map_id')->count(), 'teklif kaynak kategorisini bilir');
         $this->assertGreaterThan(0, ProductImage::count(), 'görseller indirme kuyruğunda');
         $this->assertSame(ProductImage::count(), $run->stats['images_queued']);
+        $this->assertTrue(AttributeMap::where('source_key', 'beden')->where('source_value', 'M')->exists(), 'görülen değerler eşleştirme ekranına düşer');
+        $this->assertSame(0, SupplierOffer::whereHas('variant', fn ($q) => $q->whereRaw("options <> '{}'::jsonb"))->whereNull('source_options')->count(), 'ham seçenek saklanır');
 
         $tayt = Product::whereHas('variants.offers', fn ($q) => $q->where('parent_sku', 'HS6701-9187'))->first();
         $this->assertSame(4, $tayt->variants()->count());

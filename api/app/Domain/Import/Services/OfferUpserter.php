@@ -12,9 +12,11 @@ use App\Domain\Import\Data\NormalizedOfferData;
 use App\Domain\Import\Data\NormalizedVariantData;
 use App\Domain\Import\Enums\ImportType;
 use App\Domain\Import\Models\ImportRun;
+use App\Domain\Supply\Models\AttributeMap;
 use App\Domain\Supply\Models\CategoryMap;
 use App\Domain\Supply\Models\Supplier;
 use App\Domain\Supply\Models\SupplierOffer;
+use App\Domain\Supply\Services\OptionNormalizer;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +40,11 @@ class OfferUpserter
 
     /** @var array<string,int> */
     private array $brandCache = [];
+
+    private ?OptionNormalizer $optionNormalizer = null;
+
+    /** @var array<string,array<string,true>> */
+    private array $seenOptions = [];
 
     public function __construct(
         private readonly Supplier $supplier,
@@ -84,13 +91,20 @@ class OfferUpserter
                 'supplier_sku' => $v->supplierSku,
             ]);
 
-            $variant = $offer->variant ?? $this->findOrCreateVariant($product, $v);
+            $options = $this->options()->normalize($v->options);
+            $this->recordOptions($v->options);
+
+            $variant = $offer->variant ?? $this->findOrCreateVariant($product, $v, $options);
+            if ($options !== [] && ! self::sameOptions($variant->options ?? [], $options)) {
+                $variant->update(['options' => (object) $options]); // eşleme/temizlik sonrası yazım değişti
+            }
 
             $this->fillOffer($offer, $v, $item);
             $offer->variant_id = $variant->id;
             $offer->category_map_id = $categoryMap['map'] ?? null;
             $offer->parent_sku = $item->parentSku;
             $offer->supplier_barcode = $v->supplierBarcode;
+            $offer->source_options = $v->options ?: null;
             $offer->last_import_run_id = $this->run->id;
 
             $this->stats->add($offer->exists ? 'updated' : 'created');
@@ -180,7 +194,40 @@ class OfferUpserter
         return null;
     }
 
-    private function findOrCreateVariant(Product $product, NormalizedVariantData $v): ProductVariant
+    private function options(): OptionNormalizer
+    {
+        return $this->optionNormalizer ??= OptionNormalizer::forSupplier($this->supplier->id);
+    }
+
+    /** Görülen (anahtar, ham değer) çiftleri özellik eşleştirme ekranına düşer. */
+    private function recordOptions(array $options): void
+    {
+        $new = [];
+        foreach ($options as $key => $value) {
+            $value = trim((string) $value);
+            if ($value === '' || isset($this->seenOptions[$key][$value])) {
+                continue;
+            }
+            $this->seenOptions[$key][$value] = true;
+            $new[] = [
+                'supplier_id' => $this->supplier->id, 'source_key' => $key, 'source_value' => mb_substr($value, 0, 255),
+                'target_key' => $key, 'created_at' => now(), 'updated_at' => now(),
+            ];
+        }
+        if ($new !== []) {
+            AttributeMap::insertOrIgnore($new);
+        }
+    }
+
+    public static function sameOptions(array $a, array $b): bool
+    {
+        ksort($a);
+        ksort($b);
+
+        return $a == $b;
+    }
+
+    private function findOrCreateVariant(Product $product, NormalizedVariantData $v, array $options): ProductVariant
     {
         if ($v->gtin && $match = ProductVariant::where('gtin', $v->gtin)->first()) {
             return $match;
@@ -188,7 +235,7 @@ class OfferUpserter
 
         // Aynı ürün altında aynı seçenekli varyant (ör. ikinci tedarikçi, GTIN'siz)
         $match = $product->variants()
-            ->whereRaw('options = ?::jsonb', [json_encode((object) $v->options)])
+            ->whereRaw('options = ?::jsonb', [json_encode((object) $options)])
             ->first();
         if ($match) {
             return $match;
@@ -197,7 +244,7 @@ class OfferUpserter
         $variant = $product->variants()->create([
             'sku' => 'TMP-'.Str::uuid(),
             'gtin' => $v->gtin,
-            'options' => (object) $v->options,
+            'options' => (object) $options,
             'is_active' => false,
         ]);
         $variant->update(['sku' => sprintf('GB%07d', $variant->id)]);

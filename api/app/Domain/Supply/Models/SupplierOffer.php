@@ -16,7 +16,7 @@ class SupplierOffer extends Model
     public const STALE_AFTER_MINUTES = 120;
 
     protected $fillable = [
-        'supplier_id', 'variant_id', 'category_map_id', 'supplier_sku', 'parent_sku', 'supplier_barcode', 'last_import_run_id', 'cost_price', 'currency', 'vat_rate',
+        'supplier_id', 'variant_id', 'category_map_id', 'supplier_sku', 'parent_sku', 'supplier_barcode', 'source_options', 'last_import_run_id', 'cost_price', 'currency', 'vat_rate',
         'stock', 'last_seen_at', 'is_active', 'review_reason',
     ];
 
@@ -26,6 +26,7 @@ class SupplierOffer extends Model
         'stock' => 'integer',
         'last_seen_at' => 'datetime',
         'is_active' => 'boolean',
+        'source_options' => 'array',
     ];
 
     public function supplier(): BelongsTo
