@@ -98,6 +98,7 @@ class FeedImportTest extends TestCase
 
         // Kategori eşleşmesi bekleyenler admin listesine düştü
         $this->assertGreaterThan(0, CategoryMap::whereNull('category_id')->count());
+        $this->assertSame(0, SupplierOffer::whereNull('category_map_id')->count(), 'teklif kaynak kategorisini bilir');
 
         $tayt = Product::whereHas('variants.offers', fn ($q) => $q->where('parent_sku', 'HS6701-9187'))->first();
         $this->assertSame(4, $tayt->variants()->count());

@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Kategori önerisi vb. AI işleri. Anahtar yalnız sunucu .env'inde durur, repoya girmez.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+    ],
+
 ];

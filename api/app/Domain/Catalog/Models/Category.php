@@ -107,4 +107,25 @@ class Category extends Model
             $c->id => collect(explode('/', $c->path))->map(fn ($id) => $names[(int) $id] ?? '?')->implode($sep),
         ])->all();
     }
+
+    /**
+     * "Ana > Alt > Yaprak" yolunu bulur, eksik düğümleri açar. Eşleşme slug ile (büyük/küçük harf farkı önemsiz).
+     */
+    public static function findOrCreatePath(string $path, string $sep = '>'): self
+    {
+        $names = array_values(array_filter(array_map('trim', explode($sep, $path)), 'strlen'));
+        if ($names === []) {
+            throw new \InvalidArgumentException('Boş kategori yolu.');
+        }
+
+        $parent = null;
+        foreach ($names as $name) {
+            $parent = static::firstOrCreate(
+                ['parent_id' => $parent?->id, 'slug' => Str::slug($name)],
+                ['name' => $name, 'position' => (int) static::where('parent_id', $parent?->id)->max('position') + 1],
+            );
+        }
+
+        return $parent;
+    }
 }

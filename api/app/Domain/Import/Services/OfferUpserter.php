@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
  */
 class OfferUpserter
 {
-    /** @var array<string,int|null> */
+    /** @var array<string,array{map:int,category:int|null}> */
     private array $categoryCache = [];
 
     /** @var array<string,int> */
@@ -63,7 +63,8 @@ class OfferUpserter
             ->get()->keyBy('supplier_sku');
 
         $product = $this->findProduct($item, $existing);
-        $categoryId = $this->categoryId($item->categoryPath);
+        $categoryMap = $this->categoryMap($item->categoryPath);
+        $categoryId = $categoryMap['category'] ?? null;
 
         if (! $product) {
             $product = $this->createProduct($item, $categoryId);
@@ -82,6 +83,7 @@ class OfferUpserter
 
             $this->fillOffer($offer, $v, $item);
             $offer->variant_id = $variant->id;
+            $offer->category_map_id = $categoryMap['map'] ?? null;
             $offer->parent_sku = $item->parentSku;
             $offer->supplier_barcode = $v->supplierBarcode;
             $offer->last_import_run_id = $this->run->id;
@@ -241,17 +243,18 @@ class OfferUpserter
         }
     }
 
-    private function categoryId(?string $path): ?int
+    /** @return array{map:int,category:int|null}|null */
+    private function categoryMap(?string $path): ?array
     {
         if ($path === null) {
             return null;
         }
-        if (! array_key_exists($path, $this->categoryCache)) {
-            $map = CategoryMap::firstOrCreate(['supplier_id' => $this->supplier->id, 'source_path' => $path]);
-            $this->categoryCache[$path] = $map->category_id;
-        }
 
-        return $this->categoryCache[$path];
+        return $this->categoryCache[$path] ??= (function () use ($path) {
+            $map = CategoryMap::firstOrCreate(['supplier_id' => $this->supplier->id, 'source_path' => $path]);
+
+            return ['map' => $map->id, 'category' => $map->category_id];
+        })();
     }
 
     private function brandId(?string $name): ?int

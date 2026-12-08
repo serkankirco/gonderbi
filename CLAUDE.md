@@ -93,7 +93,8 @@ supplier_feeds        id, supplier_id, url, format [xml|json|csv|xlsx], encoding
 supplier_offers       id, supplier_id, variant_id, supplier_sku, cost_price,
                       currency, vat_rate, stock, last_seen_at, is_active
                       UNIQUE(supplier_id, supplier_sku)
-category_maps         id, supplier_id, source_path, category_id, confirmed_by, confirmed_at
+category_maps         id, supplier_id, source_path, category_id, confirmed_by, confirmed_at,
+                      suggested_category_id, suggested_path, suggestion_confidence (AI önerisi)
 attribute_maps        id, supplier_id, source_key, source_value, target_key, target_value
 price_rules           id, scope [global|category|brand|supplier], scope_id,
                       margin_percent, min_margin_amount, rounding [x.90|x.99|none],
@@ -325,9 +326,9 @@ Sepet → Ödeme (3D) → Sipariş "paid"
 - [ ] 3 tedarikçinin gerçek feed'i ile fixture testleri
 
 ### Faz 1 — Sprint 3 (Hafta 7-8): Eşleştirme, fiyat, içerik
-- [ ] Kategori eşleştirme ekranı (AI öneri + onay)
+- [x] Kategori eşleştirme ekranı (AI öneri + onay)
 - [ ] Özellik eşleştirme ekranı
-- [ ] `PriceCalculator` + `price_rules` admin
+- [x] `PriceCalculator` + `price_rules` admin
 - [ ] Görsel kuyruğu (indir, dedupe, WebP, R2)
 - [ ] AI başlık/açıklama yeniden yazım job'ı
 - [ ] Meilisearch index + facet ayarları
