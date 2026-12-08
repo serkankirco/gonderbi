@@ -64,6 +64,15 @@ return [
             'after_commit' => false,
         ],
 
+        'redis-imports' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'imports',
+            'retry_after' => 1000, // horizon timeout 900'den büyük olmalı
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
         'redis' => [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),

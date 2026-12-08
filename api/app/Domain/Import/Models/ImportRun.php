@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ImportRun extends Model
 {
     protected $fillable = [
-        'supplier_feed_id', 'type', 'status', 'started_at', 'finished_at', 'stats', 'archive_path',
+        'supplier_feed_id', 'type', 'status', 'started_at', 'finished_at', 'stats', 'error_message', 'archive_path',
     ];
 
     protected $casts = [

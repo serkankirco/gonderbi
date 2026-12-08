@@ -22,31 +22,7 @@ class DemoSupplierSeeder extends Seeder
         $supplier->feeds()->firstOrCreate(['url' => 'file://'.base_path('tests/Fixtures/feeds/demo-supplier.xml')], [
             'format' => 'xml',
             'encoding' => 'UTF-8',
-            'mapping' => [
-                'item_path' => '/Urunler/Urun',
-                'fields' => [
-                    'supplier_sku' => 'StokKodu',
-                    'gtin' => 'Barkod',
-                    'title' => 'UrunAdi',
-                    'description' => 'Aciklama',
-                    'brand' => 'Marka',
-                    'category_path' => 'Kategori',
-                    'cost_price' => 'AlisFiyati',
-                    'currency' => 'ParaBirimi',
-                    'vat_rate' => 'KDV',
-                    'stock' => 'Stok',
-                    'model_code' => 'ModelKodu',
-                    'images' => 'Resimler/Resim[]',
-                ],
-                'variants' => [
-                    'path' => 'Varyantlar/Varyant',
-                    'options' => ['beden' => 'Beden', 'renk' => 'Renk'],
-                    'sku' => 'VaryantKodu',
-                    'gtin' => 'VaryantBarkod',
-                    'stock' => 'VaryantStok',
-                ],
-                'transforms' => ['cost_price' => ['decimal_tr'], 'vat_included' => true],
-            ],
+            'mapping' => config('feed_presets.generic_tr.mapping'),
         ]);
     }
 }

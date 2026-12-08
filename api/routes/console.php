@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// XML motoru (CLAUDE.md §5.3): feed bazlı cron'lar import:schedule-due içinde değerlendirilir
+Schedule::command('import:schedule-due')->everyMinute()->withoutOverlapping()->onOneServer();
+Schedule::command('catalog:recalculate-stale')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('import:prune-archives')->dailyAt('04:30');
+Schedule::command('horizon:snapshot')->everyFiveMinutes();

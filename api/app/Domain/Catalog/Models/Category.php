@@ -92,4 +92,19 @@ class Category extends Model
             ->sortBy(fn ($c) => array_search($c->id, $ids))
             ->pluck('name')->implode($sep);
     }
+
+    /**
+     * Tüm kategoriler için tam yol, tek sorguda: [id => "Ana > Alt > Yaprak"].
+     *
+     * @return array<int,string>
+     */
+    public static function breadcrumbOptions(string $sep = ' > '): array
+    {
+        $all = static::orderBy('path')->get(['id', 'name', 'path']);
+        $names = $all->pluck('name', 'id');
+
+        return $all->mapWithKeys(fn ($c) => [
+            $c->id => collect(explode('/', $c->path))->map(fn ($id) => $names[(int) $id] ?? '?')->implode($sep),
+        ])->all();
+    }
 }

@@ -16,17 +16,19 @@ class Product extends Model
 
     protected $fillable = [
         'brand_id', 'category_id', 'title', 'slug', 'description', 'gtin', 'model_code',
-        'attributes', 'status', 'seo_title', 'seo_description', 'content_source',
+        'attributes', 'images', 'status', 'seo_title', 'seo_description', 'content_source',
     ];
 
     protected $casts = [
         'attributes' => 'array',
+        'images' => 'array',
         'status' => ProductStatus::class,
         'content_source' => ContentSource::class,
     ];
 
     protected $attributes = [
         'attributes' => '{}',
+        'images' => '[]',
         'status' => 'draft',
         'content_source' => 'supplier',
     ];

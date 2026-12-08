@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'feeds' => [
+            'driver' => 'local',
+            'root' => storage_path('app/feeds'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

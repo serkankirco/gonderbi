@@ -2,7 +2,7 @@
 <Urunler>
   <Urun>
     <StokKodu>DMO-KLF-001</StokKodu>
-    <Barkod>8690000000017</Barkod>
+    <Barkod>8690000000012</Barkod>
     <UrunAdi>Silikon Telefon Kılıfı Şeffaf</UrunAdi>
     <Aciklama><![CDATA[<p>Darbeye dayanıklı şeffaf silikon kılıf.</p>]]></Aciklama>
     <Marka>DemoCase</Marka>
@@ -19,7 +19,7 @@
   </Urun>
   <Urun>
     <StokKodu>DMO-SRJ-020</StokKodu>
-    <Barkod>8690000000024</Barkod>
+    <Barkod>8690000000029</Barkod>
     <UrunAdi>20W USB-C Hızlı Şarj Adaptörü</UrunAdi>
     <Aciklama>PD 3.0 destekli 20W adaptör.</Aciklama>
     <Marka>DemoPower</Marka>
@@ -45,9 +45,9 @@
     <ModelKodu>TSH-BSC</ModelKodu>
     <Resimler><Resim>https://cdn.demo-tedarik.test/img/tsh-100.jpg</Resim></Resimler>
     <Varyantlar>
-      <Varyant><VaryantKodu>DMO-TSH-100-S-SYH</VaryantKodu><VaryantBarkod>8690000000031</VaryantBarkod><Beden>S</Beden><Renk>Siyah</Renk><VaryantStok>12</VaryantStok></Varyant>
-      <Varyant><VaryantKodu>DMO-TSH-100-M-SYH</VaryantKodu><VaryantBarkod>8690000000048</VaryantBarkod><Beden>M</Beden><Renk>Siyah</Renk><VaryantStok>30</VaryantStok></Varyant>
-      <Varyant><VaryantKodu>DMO-TSH-100-M-BYZ</VaryantKodu><VaryantBarkod>8690000000055</VaryantBarkod><Beden>M</Beden><Renk>Beyaz</Renk><VaryantStok>0</VaryantStok></Varyant>
+      <Varyant><VaryantKodu>DMO-TSH-100-S-SYH</VaryantKodu><VaryantBarkod>8690000000036</VaryantBarkod><Beden>S</Beden><Renk>Siyah</Renk><VaryantStok>12</VaryantStok></Varyant>
+      <Varyant><VaryantKodu>DMO-TSH-100-M-SYH</VaryantKodu><VaryantBarkod>8690000000043</VaryantBarkod><Beden>M</Beden><Renk>Siyah</Renk><VaryantStok>30</VaryantStok></Varyant>
+      <Varyant><VaryantKodu>DMO-TSH-100-M-BYZ</VaryantKodu><VaryantBarkod>8690000000050</VaryantBarkod><Beden>M</Beden><Renk>Beyaz</Renk><VaryantStok>0</VaryantStok></Varyant>
     </Varyantlar>
   </Urun>
   <Urun>
