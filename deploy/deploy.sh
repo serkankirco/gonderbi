@@ -64,6 +64,11 @@ artisan optimize:clear >/dev/null
 artisan optimize
 artisan filament:optimize
 
+if grep -q '^SCOUT_DRIVER=meilisearch' .env; then
+  echo "==> Arama index ayarları"
+  artisan scout:sync-index-settings || echo "UYARI: Meilisearch ayarları güncellenemedi"
+fi
+
 echo "==> PHP-FPM reload + Horizon restart"
 systemctl reload php${PHP_VERSION}-fpm
 artisan horizon:terminate || true   # supervisor yeniden başlatır

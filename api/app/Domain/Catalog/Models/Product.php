@@ -4,15 +4,17 @@ namespace App\Domain\Catalog\Models;
 
 use App\Domain\Catalog\Enums\ContentSource;
 use App\Domain\Catalog\Enums\ProductStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
+use Laravel\Scout\Searchable;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, Searchable;
 
     protected $fillable = [
         'brand_id', 'category_id', 'title', 'slug', 'description', 'gtin', 'model_code',
@@ -66,6 +68,51 @@ class Product extends Model
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class);
+    }
+
+    public function searchableAs(): string
+    {
+        return 'products';
+    }
+
+    /** Pasif ürün indexten düşer; taslaklar status filtresiyle vitrinden gizlenir. */
+    public function shouldBeSearchable(): bool
+    {
+        return $this->status !== ProductStatus::Passive;
+    }
+
+    protected function makeAllSearchableUsing(Builder $query): Builder
+    {
+        return $query->with(['brand:id,name', 'category:id,name,slug,path', 'variants', 'productImages']);
+    }
+
+    /** @return array<string,mixed> Meilisearch belgesi (facet: kategori ağacı, marka, fiyat, renk, beden) */
+    public function toSearchableArray(): array
+    {
+        $this->loadMissing(['brand:id,name', 'category:id,name,slug,path', 'variants', 'productImages']);
+        $active = $this->variants->where('is_active', true);
+        $prices = $active->pluck('price')->filter()->map(fn ($p) => (float) $p);
+        $options = fn (string $key) => $active->pluck("options.{$key}")->filter()->unique()->values()->all();
+
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'url' => $this->urlPath(),
+            'brand' => $this->brand?->name,
+            'brand_id' => $this->brand_id,
+            'category' => $this->category?->breadcrumb(),
+            'category_ids' => $this->category ? array_map('intval', explode('/', $this->category->path)) : [],
+            'model_code' => $this->model_code,
+            'gtin' => $this->gtin,
+            'status' => $this->status?->value,
+            'price_min' => $prices->min(),
+            'price_max' => $prices->max(),
+            'in_stock' => $active->where('stock_cached', '>', 0)->isNotEmpty(),
+            'colors' => $options('renk'),
+            'sizes' => $options('beden'),
+            'image' => $this->coverUrl(),
+            'created_at' => $this->created_at?->getTimestamp(),
+        ];
     }
 
     /** /{kategori-slug}/{urun-slug}-p-{id} */

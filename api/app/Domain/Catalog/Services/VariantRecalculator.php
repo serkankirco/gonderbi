@@ -3,6 +3,7 @@
 namespace App\Domain\Catalog\Services;
 
 use App\Domain\Catalog\Models\Category;
+use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Pricing\Services\PriceCalculator;
 use App\Domain\Supply\Models\SupplierOffer;
@@ -27,6 +28,7 @@ class VariantRecalculator
     {
         $ids = collect($variantIds)->filter()->unique()->values();
         $changed = 0;
+        $products = [];
 
         foreach ($ids->chunk(500) as $chunk) {
             $variants = ProductVariant::with('product:id,brand_id,category_id')
@@ -62,8 +64,14 @@ class VariantRecalculator
                 if ($variant->isDirty()) {
                     $variant->save();
                     $changed++;
+                    $products[$variant->product_id] = true;
                 }
             }
+        }
+
+        // Fiyat/stok değişen ürünler arama indexinde güncellenir (SCOUT_QUEUE ile kuyrukta)
+        if ($products !== []) {
+            Product::whereIn('id', array_keys($products))->searchable();
         }
 
         return $changed;

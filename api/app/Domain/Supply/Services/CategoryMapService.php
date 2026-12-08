@@ -55,9 +55,16 @@ class CategoryMapService
 
         $replaceOld = $oldCategoryId !== null && $oldCategoryId !== $categoryId;
 
-        return Product::whereIn('id', $productIds)
+        $affected = Product::whereIn('id', $productIds)
             ->where(fn ($q) => $q->whereNull('category_id')
                 ->when($replaceOld, fn ($q) => $q->orWhere('category_id', $oldCategoryId)))
-            ->update(['category_id' => $categoryId]);
+            ->pluck('id');
+
+        if ($affected->isNotEmpty()) {
+            Product::whereIn('id', $affected)->update(['category_id' => $categoryId]);
+            Product::whereIn('id', $affected)->searchable(); // toplu update model olayı tetiklemez
+        }
+
+        return $affected->count();
     }
 }

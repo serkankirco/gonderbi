@@ -42,7 +42,7 @@ return [
     |
     */
 
-    'queue' => env('SCOUT_QUEUE', false),
+    'queue' => env('SCOUT_QUEUE', false) ? ['connection' => 'redis', 'queue' => 'default'] : false,
 
     /*
     |--------------------------------------------------------------------------
@@ -140,15 +140,15 @@ return [
         'host' => env('MEILISEARCH_HOST', 'http://localhost:7700'),
         'key' => env('MEILISEARCH_KEY'),
         'index-settings' => [
-            // 'users' => [
-            //     'filterableAttributes' => ['id', 'name', 'email'],
-            //     'embedders' => [
-            //         'default' => [
-            //             'source' => 'userProvided',
-            //             'dimensions' => 1536,
-            //         ],
-            //     ],
-            // ],
+            // Vitrin araması + facet filtreleri (CLAUDE.md §2). Değişince: php artisan scout:sync-index-settings
+            'products' => [
+                'searchableAttributes' => ['title', 'brand', 'category', 'colors', 'model_code', 'gtin'],
+                'filterableAttributes' => ['category_ids', 'brand_id', 'brand', 'price_min', 'in_stock', 'colors', 'sizes', 'status'],
+                'sortableAttributes' => ['price_min', 'created_at'],
+                'typoTolerance' => ['disableOnAttributes' => ['gtin', 'model_code']],
+                'faceting' => ['maxValuesPerFacet' => 200, 'sortFacetValuesBy' => ['*' => 'count']],
+                'pagination' => ['maxTotalHits' => 10000],
+            ],
         ],
         'model-settings' => [
             // User::class => [

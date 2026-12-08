@@ -331,7 +331,7 @@ Sepet → Ödeme (3D) → Sipariş "paid"
 - [x] `PriceCalculator` + `price_rules` admin
 - [x] Görsel kuyruğu (indir, dedupe, WebP; R2 geçişi IMAGE_DISK ile)
 - [ ] AI başlık/açıklama yeniden yazım job'ı
-- [ ] Meilisearch index + facet ayarları
+- [x] Meilisearch index + facet ayarları (kurulum: deploy/meilisearch.sh)
 - [x] 30 dk stok senkronu scheduler (feed bazlı cron, import:schedule-due)
 
 ### Faz 2 — Sprint 4 (Hafta 9-10): Vitrin
