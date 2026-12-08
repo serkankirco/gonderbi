@@ -31,6 +31,7 @@ class ImportRunInfolist
         'failed_chunks' => 'Hatalı parça',
         'bytes' => 'Boyut (bayt)',
         'not_modified' => 'Değişmemiş (304)',
+        'images_queued' => 'İndirme kuyruğuna giren görsel',
     ];
 
     public static function configure(Schema $schema): Schema

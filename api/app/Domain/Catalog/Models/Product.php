@@ -48,6 +48,21 @@ class Product extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function productImages(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('position');
+    }
+
+    /** İşlenmiş ilk görsel (vitrin/admin küçük resim) */
+    public function coverUrl(string $size = 'thumb'): ?string
+    {
+        $img = $this->relationLoaded('productImages')
+            ? $this->productImages->firstWhere('status', ProductImage::DONE)
+            : $this->productImages()->where('status', ProductImage::DONE)->first();
+
+        return $img?->url($size);
+    }
+
     public function variants(): HasMany
     {
         return $this->hasMany(ProductVariant::class);

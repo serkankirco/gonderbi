@@ -211,6 +211,20 @@ return [
             'nice' => 0,
         ],
         // XML import: indirme + parse + chunk işleri uzun sürebilir
+        // Görsel indirme/WebP: GD bellek ister, ana kuyruğu tıkamasın
+        'supervisor-images' => [
+            'connection' => 'redis',
+            'queue' => ['images'],
+            'balance' => 'simple',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 500,
+            'memory' => 256,
+            'tries' => 3,
+            'timeout' => 60,
+            'nice' => 10,
+        ],
+
         'supervisor-imports' => [
             'connection' => 'redis-imports',
             'queue' => ['imports'],
@@ -233,6 +247,9 @@ return [
                 'balanceCooldown' => 3,
             ],
             'supervisor-imports' => [
+                'maxProcesses' => 3,
+            ],
+            'supervisor-images' => [
                 'maxProcesses' => 3,
             ],
         ],

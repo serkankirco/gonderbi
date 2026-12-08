@@ -4,6 +4,7 @@ namespace App\Domain\Import\Services;
 
 use App\Domain\Catalog\Enums\ContentSource;
 use App\Domain\Catalog\Enums\ProductStatus;
+use App\Domain\Catalog\Images\ProductImageSync;
 use App\Domain\Catalog\Models\Brand;
 use App\Domain\Catalog\Models\Product;
 use App\Domain\Catalog\Models\ProductVariant;
@@ -70,6 +71,10 @@ class OfferUpserter
             $product = $this->createProduct($item, $categoryId);
         } else {
             $this->refreshProduct($product, $item, $categoryId);
+        }
+        if (($product->wasRecentlyCreated || $product->wasChanged('images'))
+            && ($queued = app(ProductImageSync::class)->sync($product)) > 0) {
+            $this->stats->add('images_queued', $queued);
         }
 
         $touched = [];

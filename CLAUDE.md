@@ -329,7 +329,7 @@ Sepet → Ödeme (3D) → Sipariş "paid"
 - [x] Kategori eşleştirme ekranı (AI öneri + onay)
 - [ ] Özellik eşleştirme ekranı
 - [x] `PriceCalculator` + `price_rules` admin
-- [ ] Görsel kuyruğu (indir, dedupe, WebP, R2)
+- [x] Görsel kuyruğu (indir, dedupe, WebP; R2 geçişi IMAGE_DISK ile)
 - [ ] AI başlık/açıklama yeniden yazım job'ı
 - [ ] Meilisearch index + facet ayarları
 - [ ] 30 dk stok senkronu scheduler

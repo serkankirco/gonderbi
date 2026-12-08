@@ -35,6 +35,12 @@ return [
             'driver' => 'sync',
         ],
 
+        // İşleri yutar. Testlerde görsel indirmeyi kapatır (IMAGE_QUEUE_CONNECTION=discard;
+        // "null" yazılamaz: env() onu PHP null'a çevirir)
+        'discard' => [
+            'driver' => 'null',
+        ],
+
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_QUEUE_CONNECTION'),

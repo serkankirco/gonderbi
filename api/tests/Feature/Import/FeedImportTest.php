@@ -5,6 +5,7 @@ namespace Tests\Feature\Import;
 use App\Domain\Catalog\Enums\ProductStatus;
 use App\Domain\Catalog\Models\Category;
 use App\Domain\Catalog\Models\Product;
+use App\Domain\Catalog\Models\ProductImage;
 use App\Domain\Catalog\Models\ProductVariant;
 use App\Domain\Import\Enums\ImportStatus;
 use App\Domain\Import\Enums\ImportType;
@@ -99,6 +100,8 @@ class FeedImportTest extends TestCase
         // Kategori eşleşmesi bekleyenler admin listesine düştü
         $this->assertGreaterThan(0, CategoryMap::whereNull('category_id')->count());
         $this->assertSame(0, SupplierOffer::whereNull('category_map_id')->count(), 'teklif kaynak kategorisini bilir');
+        $this->assertGreaterThan(0, ProductImage::count(), 'görseller indirme kuyruğunda');
+        $this->assertSame(ProductImage::count(), $run->stats['images_queued']);
 
         $tayt = Product::whereHas('variants.offers', fn ($q) => $q->where('parent_sku', 'HS6701-9187'))->first();
         $this->assertSame(4, $tayt->variants()->count());
@@ -137,6 +140,7 @@ class FeedImportTest extends TestCase
         $this->assertSame($counts[2], $run2->stats['updated']);
         $this->assertArrayNotHasKey('created', $run2->stats);
         $this->assertSame(0, $run2->stats['deactivated']);
+        $this->assertArrayNotHasKey('images_queued', $run2->stats, 'değişmeyen görsel yeniden indirilmez');
     }
 
     public function test_items_missing_from_feed_are_deactivated(): void
