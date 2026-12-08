@@ -48,13 +48,13 @@ render() { # render <template> <hedef>
 # ---------------------------------------------------------------- paketler
 log "Paketler kuruluyor"
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
+apt-get update -qq --allow-releaseinfo-change-label
 apt-get install -y -qq software-properties-common ca-certificates curl unzip git rsync acl openssl >/dev/null
 
 # Ubuntu 24.04 kendi deposunda 8.3 var; başka sürüm için ondrej PPA
 if ! apt-cache show "${PHP}-fpm" >/dev/null 2>&1 && ! apt-cache policy | grep -q "ondrej/php"; then
   add-apt-repository -y ppa:ondrej/php >/dev/null
-  apt-get update -qq
+  apt-get update -qq --allow-releaseinfo-change-label
 fi
 
 apt-get install -y -qq \
