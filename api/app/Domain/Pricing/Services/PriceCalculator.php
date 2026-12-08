@@ -27,10 +27,18 @@ class PriceCalculator
      */
     public function salePrice(string $cost, int $supplierId, ?int $brandId, array $categoryAncestry = []): string
     {
-        $rule = $this->ruleFor($supplierId, $brandId, $categoryAncestry);
+        return $this->priceWithRule($cost, $this->ruleFor($supplierId, $brandId, $categoryAncestry));
+    }
 
-        $margin = BigDecimal::of($rule['margin_percent'])->dividedBy(100, 6);
-        $minMargin = BigDecimal::of($rule['min_margin_amount']);
+    /**
+     * Verilen kural değerleriyle satış fiyatı (admin önizlemesi de bunu kullanır).
+     *
+     * @param  array{margin_percent:string|int|float,min_margin_amount:string|int|float,rounding:string}  $rule
+     */
+    public function priceWithRule(string $cost, array $rule): string
+    {
+        $margin = BigDecimal::of((string) $rule['margin_percent'])->dividedBy(100, 6);
+        $minMargin = BigDecimal::of((string) $rule['min_margin_amount']);
         $posRate = BigDecimal::of(config('pricing.pos_rate'));
         $shipping = BigDecimal::of(config('pricing.shipping_cost'));
         $cost = BigDecimal::of($cost);
