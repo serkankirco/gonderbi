@@ -40,7 +40,8 @@ fi
 if [[ $PULL -eq 1 ]]; then
   if [[ -d "$APP_DIR/.git" ]]; then
     echo "==> git pull"
-    as_app git -C "$APP_DIR" pull --ff-only
+    # Açık remote/dal: upstream ayarlı olmasa da çalışır
+    as_app git -C "$APP_DIR" pull --ff-only origin main
   else
     echo "[!] $APP_DIR git reposu değil, pull atlandı (yeni kodu rsync/scp ile at)."
   fi
