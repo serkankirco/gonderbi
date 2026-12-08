@@ -22,7 +22,7 @@ use Illuminate\Support\HtmlString;
 class PriceRuleForm
 {
     /** Önizlemede gösterilen örnek maliyetler (KDV dahil alış) */
-    public const SAMPLE_COSTS = ['100', '500', '2000', '10000'];
+    public const SAMPLE_COSTS = ['100', '500', '1200', '2000', '10000'];
 
     public static function configure(Schema $schema): Schema
     {
@@ -94,8 +94,9 @@ class PriceRuleForm
                             ->helperText(fn (Get $get) => $get('scope') === 'global' ? 'Genel kural hep aktif (yedek kural).' : null),
                     ]),
                 Section::make('Önizleme')
-                    ->description(fn () => sprintf('POS %%%s, kargo %s TL varsayımıyla.',
+                    ->description(fn () => sprintf('POS %%%s. %s TL ve üstü ücretsiz kargo (%s TL bizden); altında kargoyu müşteri öder.',
                         rtrim(rtrim(number_format((float) config('pricing.pos_rate') * 100, 2, ',', ''), '0'), ','),
+                        number_format((float) config('pricing.free_shipping_threshold'), 0, ',', '.'),
                         number_format((float) config('pricing.shipping_cost'), 2, ',', '.')))
                     ->schema([
                         TextEntry::make('preview')
@@ -112,8 +113,6 @@ class PriceRuleForm
         }
 
         $calc = app(PriceCalculator::class);
-        $pos = BigDecimal::of((string) config('pricing.pos_rate'));
-        $ship = BigDecimal::of((string) config('pricing.shipping_cost'));
         $tl = fn ($v) => number_format((float) (string) $v, 2, ',', '.').' TL';
 
         $rows = '';
@@ -121,12 +120,15 @@ class PriceRuleForm
             $price = BigDecimal::of($calc->priceWithRule($cost, [
                 'margin_percent' => $margin, 'min_margin_amount' => $min, 'rounding' => $rounding,
             ]));
-            $net = $price->minus($cost)->minus($price->multipliedBy($pos))->minus($ship);
+            $net = $calc->netProfit($price, $cost);
             $plain = $calc->round(BigDecimal::of($cost)->multipliedBy(BigDecimal::of((string) $margin)->dividedBy(100, 6)->plus(1)), $rounding);
             $floor = $price->isGreaterThan($plain);
             $td = 'style="padding:6px 28px 6px 0;border-top:1px solid rgba(128,128,128,.2)"';
             $rows .= sprintf('<tr><td %1$s>%2$s</td><td %1$s><strong>%3$s</strong></td><td %1$s>%4$s</td><td %1$s><span style="opacity:.6;font-size:12px">%5$s</span></td></tr>', $td,
-                $tl($cost), $tl($price), $tl($net->toScale(2, RoundingMode::HalfUp)), $floor ? 'min. kâr tabanı devrede' : '');
+                $tl($cost), $tl($price), $tl($net->toScale(2, RoundingMode::HalfUp)), implode(' · ', array_filter([
+                    $floor ? 'min. kâr tabanı devrede' : null,
+                    $calc->bearsShipping($price) ? 'ücretsiz kargo (bizden)' : 'kargo müşteriden',
+                ])));
         }
 
         $th = 'style="padding:0 28px 6px 0;text-align:left;font-weight:500;opacity:.7"';

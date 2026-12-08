@@ -196,14 +196,17 @@ Feed indir → Arşivle (R2) → Akışlı parse → Normalize → Doğrula
 
 ```
 satış_fiyatı = yuvarla( maliyet_kdv_dahil × (1 + marj%) )
-eğer (satış_fiyatı − maliyet − tahmini_pos − tahmini_kargo) < min_margin_amount
-    → satış_fiyatı = maliyet + pos + kargo + min_margin_amount, sonra yuvarla
+kargo_bizden = satış_fiyatı ≥ ücretsiz_kargo_eşiği     # altında kargoyu müşteri öder
+net = satış_fiyatı − maliyet − tahmini_pos − (kargo_bizden ? tahmini_kargo : 0)
+eğer net < min_margin_amount
+    → önce kargosuz taban: (maliyet + min_margin) / (1 − pos_oranı), yuvarla
+    → bu eşiği aşarsa veya marj fiyatının altına inerse: (maliyet + kargo + min_margin) / (1 − pos_oranı), yuvarla
 ```
 
 - Kural önceliği: tedarikçi > marka > kategori > global (`priority` alanı).
 - Başlangıç marjları (tahmin, Faz 0'da gerçek veriyle güncellenecek): elektronik %8-12, giyim %25-40, ev/yaşam %20-30.
 - Minimum marj tabanı: 60 TL.
-- Ücretsiz kargo eşiği: ~1.500 TL (config).
+- Ücretsiz kargo eşiği: ~1.500 TL (config). Eşik altında kargo ücreti sepette müşteriye yansır (karar: 8 Ara 2026).
 - Birden çok teklif varsa: stoklu + bayat olmayanlar arasında **satış fiyatı en düşük** olan seçilir; eşitlikte SLA'sı kısa tedarikçi.
 
 ---

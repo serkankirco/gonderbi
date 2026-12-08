@@ -31,7 +31,7 @@ class PriceRuleAdminTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['pricing.pos_rate' => '0.03', 'pricing.shipping_cost' => '75.00']);
+        config(['pricing.pos_rate' => '0.03', 'pricing.shipping_cost' => '75.00', 'pricing.free_shipping_threshold' => '1500.00']);
         $this->seed([RoleSeeder::class, PriceRuleSeeder::class]);
         $this->global = PriceRule::where('scope', 'global')->sole();
         $this->actingAs(tap(User::factory()->create())->assignRole('admin'));
@@ -130,9 +130,11 @@ class PriceRuleAdminTest extends TestCase
     {
         $html = (string) PriceRuleForm::preview(20, 60, 'x.90');
 
-        // 100 TL: %20 → 120 TL ama net kâr tabanı (60) devreye girer: (100+75+60)/0.97 = 242.27 → 242.90
-        $this->assertStringContainsString('242,90 TL', $html);
+        // 100 TL: %20 → 120 TL ama net kâr tabanı (60) devreye girer: (100+60)/0.97 = 164.95 → 165.90 (kargo müşteriden)
+        $this->assertStringContainsString('165,90 TL', $html);
         $this->assertStringContainsString('min. kâr tabanı devrede', $html);
+        $this->assertStringContainsString('kargo müşteriden', $html);
+        $this->assertStringContainsString('ücretsiz kargo (bizden)', $html);
         // 10.000 TL: 12.000,90? hayır → 12.000 tam → x.90 = 12.000,90
         $this->assertStringContainsString('12.000,90 TL', $html);
     }

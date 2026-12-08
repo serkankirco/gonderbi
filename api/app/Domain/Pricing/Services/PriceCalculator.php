@@ -10,7 +10,9 @@ use Illuminate\Support\Collection;
 /**
  * CLAUDE.md §6:
  *   satış = yuvarla(maliyet_kdv_dahil × (1 + marj%))
- *   satış − maliyet − pos − kargo < min_marj  →  satış = (maliyet + kargo + min_marj) / (1 − pos_oranı), yuvarla
+ *   net = satış − maliyet − pos − (satış ≥ ücretsiz kargo eşiği ? kargo : 0)
+ *   net < min_marj  →  satış = (maliyet [+ kargo] + min_marj) / (1 − pos_oranı), yuvarla
+ *   Eşik altında kargoyu müşteri öder (sepette ayrı ücret), fiyata eklenmez.
  *
  * Kural önceliği: tedarikçi > marka > kategori (derin olan önce) > global; aynı kapsamda priority büyük olan.
  * Float yok: brick/math BigDecimal.
@@ -43,16 +45,36 @@ class PriceCalculator
         $shipping = BigDecimal::of(config('pricing.shipping_cost'));
         $cost = BigDecimal::of($cost);
 
-        $price = $this->round($cost->multipliedBy($margin->plus(1)), $rule['rounding']);
+        $one = BigDecimal::one();
+        $marginPrice = $this->round($cost->multipliedBy($margin->plus(1)), $rule['rounding']);
+        $price = $marginPrice;
 
-        $contribution = $price->minus($cost)->minus($price->multipliedBy($posRate))->minus($shipping);
-        if ($contribution->isLessThan($minMargin)) {
-            $floor = $cost->plus($shipping)->plus($minMargin)
-                ->dividedBy(BigDecimal::one()->minus($posRate), 4, RoundingMode::Up);
-            $price = $this->round($floor, $rule['rounding']);
+        if ($this->netProfit($price, $cost)->isLessThan($minMargin)) {
+            // Önce kargosuz taban (müşteri öder). Eşiği aşıyorsa ya da marj fiyatının altına
+            // iniyorsa kargo bize düşer → kargolu taban.
+            $price = $this->round($cost->plus($minMargin)->dividedBy($one->minus($posRate), 4, RoundingMode::Up), $rule['rounding']);
+            if ($this->bearsShipping($price) || $price->isLessThan($marginPrice)) {
+                $price = $this->round($cost->plus($shipping)->plus($minMargin)
+                    ->dividedBy($one->minus($posRate), 4, RoundingMode::Up), $rule['rounding']);
+            }
         }
 
         return (string) $price->toScale(2);
+    }
+
+    /** Ücretsiz kargo eşiği üstünde kargo bizden */
+    public function bearsShipping(BigDecimal $price): bool
+    {
+        return $price->isGreaterThanOrEqualTo(BigDecimal::of((string) config('pricing.free_shipping_threshold')));
+    }
+
+    /** Satıştan kalan: fiyat − maliyet − POS − (eşik üstündeyse) kargo */
+    public function netProfit(BigDecimal|string $price, BigDecimal|string $cost): BigDecimal
+    {
+        $price = BigDecimal::of((string) $price);
+        $net = $price->minus((string) $cost)->minus($price->multipliedBy((string) config('pricing.pos_rate')));
+
+        return $this->bearsShipping($price) ? $net->minus((string) config('pricing.shipping_cost')) : $net;
     }
 
     /**
