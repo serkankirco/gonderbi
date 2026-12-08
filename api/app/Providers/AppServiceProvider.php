@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use Anthropic\Client;
+use App\Domain\Catalog\Ai\ClaudeContentRewriter;
+use App\Domain\Catalog\Ai\ContentRewriter;
 use App\Domain\Supply\Ai\CategorySuggester;
 use App\Domain\Supply\Ai\ClaudeCategorySuggester;
 use GuzzleHttp\Client as GuzzleClient;
@@ -15,13 +17,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(CategorySuggester::class, fn () => new ClaudeCategorySuggester(
-            new Client(
-                apiKey: config('services.anthropic.key'),
-                requestOptions: ['transporter' => new GuzzleClient(['timeout' => 300.0]), 'maxRetries' => 2],
-            ),
+        $this->app->bind(Client::class, fn () => new Client(
+            apiKey: config('services.anthropic.key'),
+            requestOptions: ['transporter' => new GuzzleClient(['timeout' => 300.0]), 'maxRetries' => 2],
+        ));
+        $this->app->bind(CategorySuggester::class, fn ($app) => new ClaudeCategorySuggester(
+            $app->make(Client::class),
             config('services.anthropic.model'),
         ));
+        $this->app->bind(ContentRewriter::class, fn ($app) => new ClaudeContentRewriter($app->make(Client::class)));
     }
 
     /**

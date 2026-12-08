@@ -18,12 +18,13 @@ class Product extends Model
 
     protected $fillable = [
         'brand_id', 'category_id', 'title', 'slug', 'description', 'gtin', 'model_code',
-        'attributes', 'images', 'status', 'seo_title', 'seo_description', 'content_source',
+        'attributes', 'images', 'status', 'seo_title', 'seo_description', 'content_source', 'rewrite', 'rewrite_status',
     ];
 
     protected $casts = [
         'attributes' => 'array',
         'images' => 'array',
+        'rewrite' => 'array',
         'status' => ProductStatus::class,
         'content_source' => ContentSource::class,
     ];

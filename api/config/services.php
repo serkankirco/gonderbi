@@ -39,6 +39,8 @@ return [
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
+        // Ürün metni yeniden yazımı (çok sayıda ürün → ayrı seçilebilir)
+        'content_model' => env('ANTHROPIC_CONTENT_MODEL', env('ANTHROPIC_MODEL', 'claude-opus-5-5')),
     ],
 
 ];
