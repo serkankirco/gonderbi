@@ -94,7 +94,7 @@ sudo bash /var/www/gonderbi-commerce/deploy/web.sh magaza.gonderbi.com
 ```
 
 - Node 22 + PM2 kurar (Node yoksa; varsa ve <20 ise durur, başka sitelere dokunmaz).
-- `web/.env.production` oluşturur (`API_URL=http://127.0.0.1:8081/api/v1`), build alır, PM2'de `gonderbi-web` (port 3000, `gonderbi` kullanıcısı) başlatır.
+- `web/.env.production` oluşturur (`API_URL=http://127.0.0.1:8081/api/v1`), build alır, PM2'de `gonderbi-web` (`gonderbi` kullanıcısı) başlatır. Port: 3010-3099 arası ilk boş port, `/var/www/gonderbi-commerce/.web-port` dosyasına yazılır; elle: `sudo WEB_PORT=3055 bash deploy/web.sh magaza.gonderbi.com`.
 - İç API sitesi: `127.0.0.1:8081` (sadece sunucu içi).
 - nginx sitesinde `/` → vitrin; `/admin`, `/api`, `/livewire`, `/filament`, `/storage`, `/vendor`, `/up` Laravel'de kalır.
   Yedek: `/etc/nginx/sites-available/gonderbi-commerce.bak-web`. SSL satırlarına dokunulmaz; `nginx -t` hata verirse yedek geri konur.

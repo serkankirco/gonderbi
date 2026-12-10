@@ -31,7 +31,7 @@ artisan() { as_app ${PHP} artisan "$@"; }
 if [[ -n "$FROM" && "$(cd "$FROM" && pwd)" != "$APP_DIR" ]]; then
   echo "==> Kod senkronu: $FROM → $APP_DIR"
   rsync -a --delete \
-    --exclude '.git' --exclude '.php-version' --exclude 'api/vendor' --exclude 'api/node_modules' \
+    --exclude '.git' --exclude '.php-version' --exclude '.web-port' --exclude 'api/vendor' --exclude 'api/node_modules' \
     --exclude 'api/.env' --exclude 'api/storage' --exclude 'api/public/storage' \
     --exclude 'web/node_modules' --exclude 'web/.next' --exclude 'web/.env.production' \
     "$FROM"/ "$APP_DIR"/

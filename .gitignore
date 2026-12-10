@@ -5,3 +5,4 @@
 .php-version
 gonderbi-commerce.tar.gz
 *.bundle
+/.web-port

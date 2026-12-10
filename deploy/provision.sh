@@ -152,7 +152,7 @@ render "$APP_DIR/deploy/templates/nginx.conf" /etc/nginx/sites-available/gonderb
 [[ -s /proc/net/if_inet6 ]] || sed -i '/listen \[::\]/d' /etc/nginx/sites-available/gonderbi-commerce
 ln -sf /etc/nginx/sites-available/gonderbi-commerce /etc/nginx/sites-enabled/gonderbi-commerce
 mkdir -p /etc/nginx/snippets
-render "$APP_DIR/deploy/templates/nginx-web-proxy.conf" /etc/nginx/snippets/gonderbi-web-proxy.conf
+sed "s#__WEB_PORT__#$(cat "$APP_DIR/.web-port" 2>/dev/null || echo 3010)#g" "$APP_DIR/deploy/templates/nginx-web-proxy.conf" > /etc/nginx/snippets/gonderbi-web-proxy.conf
 render "$APP_DIR/deploy/templates/nginx-internal.conf" /etc/nginx/sites-available/gonderbi-commerce-internal
 ln -sf /etc/nginx/sites-available/gonderbi-commerce-internal /etc/nginx/sites-enabled/gonderbi-commerce-internal
 nginx -t

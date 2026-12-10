@@ -3,8 +3,9 @@
 # Gönderbi Commerce — Next.js vitrin kurulumu (sunucuda BİR KEZ, root)
 #
 #   sudo bash /var/www/gonderbi-commerce/deploy/web.sh magaza.gonderbi.com
+#   sudo WEB_PORT=3055 bash .../web.sh magaza.gonderbi.com   # portu elle seç
 #
-# Yapar: Node 22 + PM2 (yoksa), web/.env.production, build, PM2 (gonderbi kullanıcısı, port 3000),
+# Yapar: Node 22 + PM2 (yoksa), web/.env.production, build, PM2 (gonderbi kullanıcısı, boş port; .web-port dosyasında),
 #        iç API sitesi (127.0.0.1:8081), mevcut nginx sitesinde "/" → vitrin yönlendirmesi.
 # Dokunmaz: SSL/certbot satırları, başka nginx siteleri, mevcut Node kurulumu (eskiyse durur).
 # Tekrar çalıştırılabilir. Sonraki güncellemeler: deploy.sh
@@ -14,7 +15,7 @@ set -euo pipefail
 DOMAIN="${1:-}"
 APP_DIR="/var/www/gonderbi-commerce"
 APP_USER="gonderbi"
-WEB_PORT=3000
+PORT_FILE="$APP_DIR/.web-port"
 SITE="/etc/nginx/sites-available/gonderbi-commerce"
 PHP_VERSION="${PHP_VERSION:-$(cat "$APP_DIR/.php-version" 2>/dev/null || echo 8.4)}"
 
@@ -43,14 +44,28 @@ else
 fi
 command -v pm2 >/dev/null 2>&1 || { log "PM2 kuruluyor"; npm install -g pm2 >/dev/null; }
 
-# ---------------------------------------------------------------- port kontrolü
-if ss -ltnH "sport = :$WEB_PORT" | grep -q . && ! as_app pm2 describe gonderbi-web >/dev/null 2>&1; then
-  die "Port $WEB_PORT başka bir uygulamada. Boşalt ya da deploy/templates/nginx-web-proxy.conf + bu script'te portu değiştir."
+# ---------------------------------------------------------------- port
+port_busy() { ss -ltnH "sport = :$1" | grep -q .; }
+WEB_RUNNING=0; as_app pm2 describe gonderbi-web >/dev/null 2>&1 && WEB_RUNNING=1
+if [[ -n "${WEB_PORT:-}" ]]; then
+  :
+elif [[ -f "$PORT_FILE" ]]; then
+  WEB_PORT="$(cat "$PORT_FILE")"
+else
+  WEB_PORT=""
+  for p in $(seq 3010 3099); do port_busy "$p" || { WEB_PORT="$p"; break; }; done
+  [[ -n "$WEB_PORT" ]] || die "3010-3099 arası boş port yok; WEB_PORT=... ile ver"
 fi
+[[ "$WEB_PORT" =~ ^[0-9]+$ ]] || die "Geçersiz port: $WEB_PORT"
+if port_busy "$WEB_PORT" && [[ $WEB_RUNNING -eq 0 ]]; then
+  die "Port $WEB_PORT başka bir uygulamada. Başka port: sudo WEB_PORT=3055 bash $0 $DOMAIN"
+fi
+echo "$WEB_PORT" > "$PORT_FILE"
+log "Vitrin portu: $WEB_PORT"
 
 # ---------------------------------------------------------------- iç API sitesi
 render() {
-  sed -e "s#__DOMAIN__#${DOMAIN}#g" -e "s#__APP_DIR__#${APP_DIR}#g" -e "s#__PHP_VERSION__#${PHP_VERSION}#g" "$1" > "$2"
+  sed -e "s#__WEB_PORT__#${WEB_PORT}#g" -e "s#__DOMAIN__#${DOMAIN}#g" -e "s#__APP_DIR__#${APP_DIR}#g" -e "s#__PHP_VERSION__#${PHP_VERSION}#g" "$1" > "$2"
 }
 log "nginx: iç API (127.0.0.1:8081) + proxy snippet"
 mkdir -p /etc/nginx/snippets
@@ -75,11 +90,9 @@ as_app bash -c "cd '$APP_DIR/web' && npm ci --no-audit --no-fund && npm run buil
 
 # ---------------------------------------------------------------- PM2
 log "PM2: gonderbi-web"
-if as_app pm2 describe gonderbi-web >/dev/null 2>&1; then
-  as_app bash -c "cd '$APP_DIR/web' && PORT=$WEB_PORT pm2 reload gonderbi-web --update-env"
-else
-  as_app bash -c "cd '$APP_DIR/web' && PORT=$WEB_PORT pm2 start npm --name gonderbi-web -- start"
-fi
+# Port, npm argümanı olarak PM2'ye kaydedilir (reload'da env'e bağlı kalmaz)
+as_app pm2 delete gonderbi-web >/dev/null 2>&1 || true
+as_app bash -c "cd '$APP_DIR/web' && pm2 start npm --name gonderbi-web -- start -- -p $WEB_PORT"
 as_app pm2 save >/dev/null
 pm2 startup systemd -u "$APP_USER" --hp "$APP_HOME" >/dev/null
 for i in $(seq 1 30); do curl -fsS -o /dev/null "http://127.0.0.1:$WEB_PORT/" && break; sleep 1; done
