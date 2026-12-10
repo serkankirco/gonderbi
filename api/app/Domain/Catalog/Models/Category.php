@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -81,6 +82,20 @@ class Category extends Model
     public function scopeRoots(Builder $q): Builder
     {
         return $q->whereNull('parent_id');
+    }
+
+    /** Vitrin adresi: /{slug}-c-{id} (slug yalnız ebeveyn içinde tekil) */
+    public function urlPath(): string
+    {
+        return "/{$this->slug}-c-{$this->id}";
+    }
+
+    /** @return Collection<int,Category> kökten kendisine */
+    public function lineage(): Collection
+    {
+        $ids = array_map('intval', explode('/', (string) $this->path));
+
+        return static::whereIn('id', $ids)->get()->sortBy(fn ($c) => array_search($c->id, $ids))->values();
     }
 
     /** "Elektronik > Telefon Aksesuarları > Kılıf" */
