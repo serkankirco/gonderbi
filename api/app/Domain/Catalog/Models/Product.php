@@ -4,11 +4,13 @@ namespace App\Domain\Catalog\Models;
 
 use App\Domain\Catalog\Enums\ContentSource;
 use App\Domain\Catalog\Enums\ProductStatus;
+use App\Domain\Supply\Models\SupplierOffer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
 
@@ -49,6 +51,11 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function offers(): HasManyThrough
+    {
+        return $this->hasManyThrough(SupplierOffer::class, ProductVariant::class, 'product_id', 'variant_id');
     }
 
     public function productImages(): HasMany
