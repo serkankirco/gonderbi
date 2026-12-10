@@ -70,6 +70,14 @@ if grep -q '^SCOUT_DRIVER=meilisearch' .env; then
   artisan scout:sync-index-settings || echo "UYARI: Meilisearch ayarları güncellenemedi"
 fi
 
+echo "==> PHP-FPM reload + Horizon restart"
+systemctl reload php${PHP_VERSION}-fpm
+artisan horizon:terminate || true   # supervisor yeniden başlatır
+
+artisan up
+trap - EXIT
+
+# Vitrin build API ayaktayken (bakım modunda prerender boş/hatalı olur)
 if [[ -f "$APP_DIR/web/package.json" ]] && command -v pm2 >/dev/null 2>&1 \
    && as_app pm2 describe gonderbi-web >/dev/null 2>&1; then
   echo "==> Vitrin: npm ci + build + pm2 reload"
@@ -80,10 +88,4 @@ else
   echo "[i] Vitrin kurulu değil (ilk kurulum: deploy/web.sh)"
 fi
 
-echo "==> PHP-FPM reload + Horizon restart"
-systemctl reload php${PHP_VERSION}-fpm
-artisan horizon:terminate || true   # supervisor yeniden başlatır
-
-artisan up
-trap - EXIT
 echo "==> Deploy tamam"
