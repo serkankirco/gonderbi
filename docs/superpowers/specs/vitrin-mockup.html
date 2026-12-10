@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gönderbi Vitrin Taslağı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=latin-ext" rel="stylesheet">
+<style>
+:root{
+  --orange:#FF6B00; --orange-h:#E55F00; --orange-soft:#FFF3EA;
+  --ink:#111; --muted:#6B6B6B; --line:#E8E8E8; --bg:#F6F6F6; --white:#fff;
+  --green:#0A8A3E; --red:#D92D20;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+
+/* taslak sekmesi */
+.proto{position:fixed;right:16px;bottom:16px;z-index:50;background:var(--ink);border-radius:12px;padding:4px;display:flex;gap:2px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.proto button{color:#bbb;padding:8px 12px;border-radius:9px;font-size:13px;font-weight:500}
+.proto button.on{background:var(--orange);color:#fff}
+
+/* üst */
+.strip{background:var(--ink);color:#ddd;font-size:12px}
+.strip .wrap{display:flex;justify-content:center;gap:28px;height:32px;align-items:center}
+.strip b{color:#fff;font-weight:600}
+header{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:32px;height:72px}
+.logo{font-size:26px;font-weight:700;letter-spacing:-.04em}
+.logo i{font-style:normal;position:relative}
+.logo i::before{content:"";position:absolute;left:50%;top:5px;transform:translateX(-50%);width:11px;height:3px;background:radial-gradient(circle,var(--orange) 1.5px,transparent 2px) 0 0/5.5px 3px repeat-x}
+.search{flex:1;position:relative}
+.search input{width:100%;height:46px;border:1.5px solid var(--line);border-radius:10px;padding:0 48px 0 16px;font:inherit;font-size:14px;background:#FAFAFA;outline:none;transition:.15s}
+.search input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 4px var(--orange-soft)}
+.search svg{position:absolute;right:14px;top:13px;color:var(--orange)}
+.acts{display:flex;gap:24px;align-items:center}
+.act{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px;position:relative}
+.act .badge{position:absolute;left:12px;top:-6px;background:var(--orange);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;border:2px solid #fff}
+nav.cats{border-top:1px solid var(--line)}
+nav.cats .wrap{display:flex;gap:28px;height:44px;align-items:center;overflow-x:auto;scrollbar-width:none}
+nav.cats a{font-size:13px;font-weight:500;white-space:nowrap;height:44px;display:flex;align-items:center;border-bottom:2px solid transparent}
+nav.cats a:hover,nav.cats a.on{border-color:var(--orange);color:var(--orange)}
+
+/* hero */
+.hero{margin:24px 0;border-radius:16px;background:var(--ink);color:#fff;display:grid;grid-template-columns:1.1fr 1fr;overflow:hidden;min-height:300px}
+.hero .txt{padding:48px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.hero small{color:var(--orange);font-weight:600;letter-spacing:.08em;font-size:12px}
+.hero h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:700}
+.hero h1 em{font-style:normal;color:var(--orange)}
+.hero p{color:#aaa;max-width:420px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 24px;border-radius:10px;font-weight:600;background:var(--orange);color:#fff;transition:.15s}
+.btn:hover{background:var(--orange-h)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.hero .art{background:radial-gradient(circle at 60% 50%,#2a2a2a,#111 70%);display:grid;place-items:center;position:relative}
+.hero .art .ring{width:220px;height:220px;border-radius:50%;border:2px solid var(--orange);display:grid;place-items:center}
+.hero .art .ring div{width:150px;height:150px;border-radius:50%;background:var(--orange);opacity:.95;display:grid;place-items:center;color:#fff}
+
+/* kategori turları */
+.sec{margin:32px 0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
+.sec-h h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.sec-h a{color:var(--orange);font-weight:600;font-size:13px}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:16px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;font-weight:500;text-align:center}
+.tile span{width:88px;height:88px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;transition:.15s;color:var(--ink)}
+.tile:hover span{border-color:var(--orange);color:var(--orange)}
+
+/* ürün kartı */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.rail{grid-template-columns:repeat(5,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:.18s;position:relative}
+.card:hover{box-shadow:0 10px 28px rgba(0,0,0,.08);border-color:#ddd}
+.card:hover .img svg{transform:scale(1.03)}
+.img{aspect-ratio:1;background:#fff;display:grid;place-items:center;border-bottom:1px solid #f1f1f1;position:relative}
+.img svg{transition:.25s;color:#C9C9C9}
+.tag{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px}
+.tag.off{background:var(--red);color:#fff}
+.tag.low{background:var(--orange-soft);color:var(--orange-h)}
+.fav{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted)}
+.body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.title{font-size:13px;color:#333;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.title b{color:var(--ink);font-weight:600}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:auto}
+.price strong{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.price s{color:var(--muted);font-size:12px}
+.ship{font-size:11.5px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:4px}
+.card.out .img{opacity:.45}
+.card.out .price strong{color:var(--muted)}
+.outlbl{position:absolute;inset:auto 10px 10px auto;background:var(--ink);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px}
+
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:40px 0}
+.trust div{display:flex;gap:12px;align-items:center}
+.trust span{width:44px;height:44px;border-radius:12px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;flex:none}
+.trust b{display:block;font-size:14px}
+.trust small{color:var(--muted);font-size:12px}
+
+footer{background:var(--ink);color:#aaa;margin-top:48px;padding:40px 0 24px;font-size:13px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}
+footer h4{color:#fff;font-size:13px;margin-bottom:12px}
+footer li{list-style:none;margin:6px 0}
+footer .logo{color:#fff;font-size:22px}
+footer .copy{border-top:1px solid #2a2a2a;margin-top:32px;padding-top:16px;font-size:12px}
+
+/* kategori sayfası */
+.crumb{font-size:12px;color:var(--muted);margin:20px 0 8px}
+.crumb a:hover{color:var(--orange)}
+.cat-h{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.cat-h h1{font-size:24px;letter-spacing:-.02em}
+.cat-h h1 small{font-size:13px;color:var(--muted);font-weight:400;margin-left:8px}
+.sel{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:#fff;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500}
+.layout{display:grid;grid-template-columns:248px 1fr;gap:24px;align-items:start}
+.filters{background:#fff;border:1px solid var(--line);border-radius:12px;position:sticky;top:132px}
+.fg{padding:16px;border-bottom:1px solid var(--line)}
+.fg:last-child{border:0}
+.fg h3{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between}
+.fg label{display:flex;align-items:center;gap:10px;font-size:13px;padding:5px 0;cursor:pointer}
+.fg label small{color:var(--muted);margin-left:auto;font-size:12px}
+.cb{width:18px;height:18px;border:1.5px solid #CFCFCF;border-radius:5px;display:grid;place-items:center;flex:none}
+.cb.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.mini{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:12px;margin-bottom:6px;background:#FAFAFA}
+.range{display:flex;gap:8px;align-items:center}
+.range input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw span{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);position:relative;cursor:pointer}
+.sw span.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--orange)}
+.sizes{display:flex;flex-wrap:wrap;gap:6px}
+.sizes span{min-width:40px;height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:500;cursor:pointer}
+.sizes span.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{height:30px;padding:0 10px 0 12px;border-radius:15px;background:var(--orange-soft);color:var(--orange-h);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.chip.clear{background:none;color:var(--muted);text-decoration:underline}
+.more{display:flex;flex-direction:column;align-items:center;gap:10px;margin:32px 0 8px;color:var(--muted);font-size:12px}
+.more .bar2{width:200px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.more .bar2 i{display:block;width:30%;height:100%;background:var(--orange)}
+
+/* ürün sayfası */
+.pd{display:grid;grid-template-columns:1.05fr 1fr;gap:32px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+.gal{display:grid;grid-template-columns:72px 1fr;gap:12px}
+.thumbs{display:flex;flex-direction:column;gap:8px}
+.thumbs span{aspect-ratio:1;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;color:#ccc;cursor:pointer}
+.thumbs span.on{border:2px solid var(--orange)}
+.main-img{aspect-ratio:1;border:1px solid #f1f1f1;border-radius:12px;display:grid;place-items:center;color:#CFCFCF}
+.info .brand{color:var(--orange);font-weight:600;font-size:13px}
+.info h1{font-size:22px;line-height:1.3;letter-spacing:-.01em;margin:4px 0 10px;font-weight:600}
+.meta{display:flex;gap:16px;color:var(--muted);font-size:12px;margin-bottom:18px}
+.pbox{display:flex;align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pbox strong{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.pbox s{color:var(--muted)}
+.pbox .pct{background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.opt{margin-top:18px}
+.opt h4{font-size:13px;font-weight:500;margin-bottom:8px;color:var(--muted)}
+.opt h4 b{color:var(--ink);font-weight:600}
+.colors{display:flex;gap:8px}
+.colors span{width:56px;height:56px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:#ccc}
+.colors span.on{border:2px solid var(--orange)}
+.sizes.big span{min-width:52px;height:42px;font-size:13px;border-radius:10px}
+.sizes.big span.na{color:#bbb;text-decoration:line-through;background:#FAFAFA;cursor:not-allowed}
+.buy{display:flex;gap:12px;margin-top:22px}
+.qty{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;height:52px}
+.qty button{width:44px;height:100%;font-size:18px;color:var(--muted)}
+.qty span{width:28px;text-align:center;font-weight:600}
+.buy .btn{flex:1;height:52px;font-size:15px}
+.buy .heart{width:52px;height:52px;border:1.5px solid var(--line);border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.deliv{margin-top:18px;border:1px solid var(--line);border-radius:12px}
+.deliv div{display:flex;gap:12px;align-items:center;padding:12px 14px;font-size:13px}
+.deliv div+div{border-top:1px solid var(--line)}
+.deliv svg{color:var(--orange);flex:none}
+.deliv b{font-weight:600}
+.deliv .g{color:var(--green);font-weight:600}
+.tabs{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:24px}
+.tabs .th{display:flex;gap:28px;padding:0 24px;border-bottom:1px solid var(--line)}
+.tabs .th a{height:52px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
+.tabs .th a.on{color:var(--ink);border-color:var(--orange)}
+.tabs .tb{padding:24px;max-width:760px;color:#333;font-size:14px;line-height:1.7}
+.tabs .tb ul{padding-left:18px;margin-top:10px}
+.spec{display:grid;grid-template-columns:repeat(2,1fr);gap:0 32px;margin-top:16px}
+.spec div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+.spec span{color:var(--muted)}
+
+.view{display:none}.view.on{display:block}
+
+@media (max-width:900px){
+  .acts .act span.t,.strip .wrap span:nth-child(n+2){display:none}
+  .bar{gap:14px;height:60px}.logo{font-size:22px}
+  .hero{grid-template-columns:1fr}.hero .art{display:none}.hero .txt{padding:28px}.hero h1{font-size:28px}
+  .tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:76px;overflow-x:auto}
+  .tile span{width:68px;height:68px}
+  .grid,.rail{grid-template-columns:repeat(2,1fr);gap:10px}
+  .trust{grid-template-columns:1fr 1fr}
+  .layout{grid-template-columns:1fr}.filters{display:none}
+  .pd{grid-template-columns:1fr;padding:12px}.gal{grid-template-columns:1fr}.thumbs{flex-direction:row;order:2}.thumbs span{width:60px}
+  .spec{grid-template-columns:1fr}
+  footer .cols{grid-template-columns:1fr 1fr}
+  .mbar{display:flex!important}
+  .bar{flex-wrap:wrap;height:auto;padding:10px 16px}.search{order:3;flex-basis:100%}.search input{height:42px}.acts{margin-left:auto}
+  .price{flex-wrap:wrap;gap:2px 6px}.price strong{font-size:15px}
+  .cat-h .sel{display:none}
+  .filters{top:0}
+}
+.mbar{display:none;gap:8px;margin-bottom:12px}
+.mbar button{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:600;font-size:13px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 4h2l2.2 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <!-- ürün yer tutucuları -->
+  <symbol id="p-head" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 38v-6a18 18 0 0 1 36 0v6"/><rect x="10" y="36" width="10" height="16" rx="4"/><rect x="44" y="36" width="10" height="16" rx="4"/></symbol>
+  <symbol id="p-phone" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="20" y="8" width="24" height="48" rx="5"/><path d="M29 50h6"/></symbol>
+  <symbol id="p-watch" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="18" y="18" width="28" height="28" rx="8"/><path d="M24 18l2-10h12l2 10M24 46l2 10h12l2-10M32 26v6l4 3"/></symbol>
+  <symbol id="p-shirt" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M24 10l-12 6 4 10 6-3v31h20V23l6 3 4-10-12-6c-1 4-4 6-8 6s-7-2-8-6Z"/></symbol>
+  <symbol id="p-lamp" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M22 10h20l6 20H16zM32 30v20M22 54h20"/></symbol>
+  <symbol id="p-speaker" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="18" y="8" width="28" height="48" rx="6"/><circle cx="32" cy="38" r="9"/><circle cx="32" cy="19" r="3"/></symbol>
+  <symbol id="p-bag" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 22h40l-3 32H15zM24 22v-4a8 8 0 0 1 16 0v4"/></symbol>
+  <symbol id="p-cable" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="24" y="6" width="16" height="14" rx="3"/><path d="M28 20v4M36 20v4M32 24c0 14-14 10-14 22s14 10 14 12"/></symbol>
+</svg>
+
+<div class="strip"><div class="wrap"><span><b>1.500 TL</b> üzeri kargo bedava</span><span><b>14 gün</b> koşulsuz iade</span><span><b>Güvenli ödeme</b> · 3D Secure</span></div></div>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#">g<i>ö</i>nderbi</a>
+    <label class="search"><input placeholder="Ürün, marka veya kategori ara"><svg width="20" height="20"><use href="#i-search"/></svg></label>
+    <div class="acts">
+      <a class="act" href="#"><svg width="22" height="22"><use href="#i-user"/></svg><span class="t">Hesabım</span></a>
+      <a class="act" href="#"><svg width="22" height="22"><use href="#i-cart"/></svg><span class="badge">2</span><span class="t">Sepetim</span></a>
+    </div>
+  </div>
+  <nav class="cats"><div class="wrap">
+    <a href="#" class="on">Elektronik</a><a href="#">Telefon & Aksesuar</a><a href="#">Bilgisayar</a><a href="#">Ev & Yaşam</a><a href="#">Mutfak</a><a href="#">Kadın</a><a href="#">Erkek</a><a href="#">Spor & Outdoor</a><a href="#">Kozmetik</a><a href="#">Oyuncak</a>
+  </div></nav>
+</header>
+
+<main class="wrap">
+
+<!-- ANASAYFA -->
+<section class="view on" id="v-home">
+  <div class="hero">
+    <div class="txt">
+      <small>YENİ SEZON</small>
+      <h1>İhtiyacın olan her şey,<br><em>tek sepette.</em></h1>
+      <p>Binlerce ürün, şeffaf fiyat ve hızlı kargo. Beğenmezsen 14 gün içinde iade et.</p>
+      <div><a class="btn" href="#">Alışverişe başla</a></div>
+    </div>
+    <div class="art"><div class="ring"><div><svg width="72" height="72"><use href="#p-head"/></svg></div></div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>Kategoriler</h2></div>
+    <div class="tiles">
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-head"/></svg></span>Kulaklık</a>
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-phone"/></svg></span>Telefon</a>
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-watch"/></svg></span>Akıllı Saat</a>
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-speaker"/></svg></span>Hoparlör</a>
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-lamp"/></svg></span>Aydınlatma</a>
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-shirt"/></svg></span>Giyim</a>
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-bag"/></svg></span>Çanta</a>
+      <a class="tile"><span><svg width="38" height="38"><use href="#p-cable"/></svg></span>Kablo & Şarj</a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><h2>Yeni gelenler</h2><a href="#">Tümünü gör →</a></div>
+    <div class="grid rail" data-cards="5"></div>
+  </div>
+  <div class="sec">
+    <div class="sec-h"><h2>İndirimdekiler</h2><a href="#">Tümünü gör →</a></div>
+    <div class="grid rail" data-cards="5" data-off="1"></div>
+  </div>
+
+  <div class="trust">
+    <div><span><svg width="22" height="22"><use href="#i-truck"/></svg></span><p><b>Hızlı kargo</b><small>1.500 TL üzeri ücretsiz</small></p></div>
+    <div><span><svg width="22" height="22"><use href="#i-back"/></svg></span><p><b>14 gün iade</b><small>Sorgusuz, kolay iade</small></p></div>
+    <div><span><svg width="22" height="22"><use href="#i-shield"/></svg></span><p><b>Güvenli ödeme</b><small>3D Secure ile korunur</small></p></div>
+    <div><span><svg width="22" height="22"><use href="#i-chat"/></svg></span><p><b>Destek</b><small>Hafta içi 09:00–18:00</small></p></div>
+  </div>
+</section>
+
+<!-- KATEGORİ -->
+<section class="view" id="v-cat">
+  <div class="crumb"><a href="#">Anasayfa</a> › <a href="#">Elektronik</a> › Kulaklık</div>
+  <div class="cat-h">
+    <h1>Kulaklık<small>1.284 ürün</small></h1>
+    <div class="sel">Önerilen <svg width="16" height="16"><use href="#i-down"/></svg></div>
+  </div>
+  <div class="mbar"><button>Filtrele (2)</button><button>Sırala</button></div>
+  <div class="layout">
+    <aside class="filters">
+      <div class="fg"><h3>Kategori</h3>
+        <label>Kablosuz Kulaklık<small>612</small></label><label>Kulak Üstü<small>244</small></label><label>Oyuncu Kulaklığı<small>198</small></label><label>Kablolu<small>230</small></label>
+      </div>
+      <div class="fg"><h3>Marka</h3>
+        <input class="mini" placeholder="Marka ara">
+        <label><span class="cb on"><svg width="11" height="11"><use href="#i-check"/></svg></span>Soundix<small>142</small></label>
+        <label><span class="cb"></span>Novatek<small>98</small></label>
+        <label><span class="cb"></span>Aurel<small>77</small></label>
+        <label><span class="cb"></span>Vento<small>51</small></label>
+      </div>
+      <div class="fg"><h3>Fiyat</h3><div class="range"><input placeholder="En az"><span>–</span><input placeholder="En çok"></div></div>
+      <div class="fg"><h3>Renk</h3><div class="sw">
+        <span style="background:#111" class="on"></span><span style="background:#fff"></span><span style="background:#9CA3AF"></span><span style="background:#1E3A8A"></span><span style="background:#B91C1C"></span><span style="background:#E8D5B7"></span>
+      </div></div>
+      <div class="fg"><label><span class="cb on"><svg width="11" height="11"><use href="#i-check"/></svg></span>Sadece stoktakiler</label></div>
+    </aside>
+    <div>
+      <div class="chips"><span class="chip">Soundix <svg width="12" height="12"><use href="#i-x"/></svg></span><span class="chip">Siyah <svg width="12" height="12"><use href="#i-x"/></svg></span><a class="chip clear">Temizle</a></div>
+      <div class="grid" data-cards="12" data-mixed="1"></div>
+      <div class="more"><span>1.284 üründen 24 tanesini görüyorsun</span><div class="bar2"><i></i></div><a class="btn ghost" href="#">Daha fazla göster</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ÜRÜN -->
+<section class="view" id="v-pd">
+  <div class="crumb"><a href="#">Anasayfa</a> › <a href="#">Elektronik</a> › <a href="#">Kulaklık</a> › Kablosuz Kulaklık</div>
+  <div class="pd">
+    <div class="gal">
+      <div class="thumbs">
+        <span class="on"><svg width="34" height="34"><use href="#p-head"/></svg></span>
+        <span><svg width="34" height="34"><use href="#p-head"/></svg></span>
+        <span><svg width="34" height="34"><use href="#p-speaker"/></svg></span>
+        <span><svg width="34" height="34"><use href="#p-cable"/></svg></span>
+      </div>
+      <div class="main-img"><svg width="240" height="240"><use href="#p-head"/></svg></div>
+    </div>
+    <div class="info">
+      <a class="brand" href="#">Soundix</a>
+      <h1>Kablosuz Kulak Üstü Kulaklık, Aktif Gürültü Engelleme, 40 Saat Pil</h1>
+      <div class="meta"><span>Model: SX-700</span><span>Stok kodu: GB10482</span></div>
+      <div class="pbox"><strong>1.749,90 TL</strong><s>2.199,90 TL</s><span class="pct">%20</span></div>
+      <div class="opt"><h4>Renk: <b>Siyah</b></h4>
+        <div class="colors"><span class="on"><svg width="30" height="30"><use href="#p-head"/></svg></span><span style="background:#F3F3F3"><svg width="30" height="30"><use href="#p-head"/></svg></span><span style="background:#E8EEF8"><svg width="30" height="30"><use href="#p-head"/></svg></span></div>
+      </div>
+      <div class="opt"><h4>Beden / Boyut: <b>Standart</b></h4>
+        <div class="sizes big"><span class="on">Standart</span><span class="na">Büyük</span></div>
+      </div>
+      <div class="buy">
+        <div class="qty"><button>−</button><span>1</span><button>+</button></div>
+        <a class="btn" href="#"><svg width="20" height="20"><use href="#i-cart"/></svg>Sepete ekle</a>
+      </div>
+      <div class="deliv">
+        <div><svg width="22" height="22"><use href="#i-truck"/></svg><span>Tahmini kargoya teslim: <b>2 iş günü</b> · <span class="g">Kargo bedava</span></span></div>
+        <div><svg width="22" height="22"><use href="#i-back"/></svg><span><b>14 gün</b> içinde ücretsiz iade</span></div>
+        <div><svg width="22" height="22"><use href="#i-shield"/></svg><span>Fiyatlara <b>KDV dahildir</b> · 3D Secure güvenli ödeme</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="th"><a class="on">Açıklama</a><a>Özellikler</a><a>İade koşulları</a></div>
+    <div class="tb">
+      <p>Gün boyu konfor için tasarlanan SX-700, aktif gürültü engelleme ile kalabalık ortamlarda bile sesini net duymanı sağlar. Tek şarjla 40 saate varan kullanım sunar, 10 dakikalık hızlı şarjla 5 saat dinleme süresi kazanırsın.</p>
+      <ul><li>Aktif gürültü engelleme (ANC) ve şeffaf mod</li><li>Bluetooth 5.3, iki cihaza aynı anda bağlanma</li><li>Katlanabilir gövde, taşıma kılıfı dahil</li></ul>
+      <div class="spec"><div><span>Bağlantı</span>Bluetooth 5.3</div><div><span>Pil ömrü</span>40 saat</div><div><span>Şarj girişi</span>USB-C</div><div><span>Ağırlık</span>248 g</div></div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sec-h"><h2>Benzer ürünler</h2></div>
+    <div class="grid rail" data-cards="5"></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div class="logo">g<i>ö</i>nderbi</div><p style="margin-top:10px;max-width:280px">Binlerce ürün, şeffaf fiyat, hızlı kargo.</p></div>
+    <div><h4>Kurumsal</h4><ul><li>Hakkımızda</li><li>İletişim</li><li>KVKK</li></ul></div>
+    <div><h4>Yardım</h4><ul><li>Sipariş takibi</li><li>İade ve değişim</li><li>Sıkça sorulanlar</li></ul></div>
+    <div><h4>Sözleşmeler</h4><ul><li>Mesafeli satış</li><li>Ön bilgilendirme</li><li>Çerez politikası</li></ul></div>
+  </div>
+  <div class="copy">© 2026 Gönderbi · Tüm fiyatlara KDV dahildir.</div>
+</div></footer>
+
+<div class="proto">
+  <button class="on" data-v="v-home">Anasayfa</button><button data-v="v-cat">Kategori</button><button data-v="v-pd">Ürün</button>
+</div>
+
+<script>
+const items=[
+ ['p-head','Soundix','Kablosuz Kulak Üstü Kulaklık ANC 40 Saat',1749.9,2199.9],
+ ['p-watch','Novatek','Akıllı Saat AMOLED Ekran Nabız ve Uyku Takibi',1299.9,null],
+ ['p-speaker','Vento','Taşınabilir Bluetooth Hoparlör Suya Dayanıklı IPX7',899.9,1099.9],
+ ['p-phone','Aurel','Telefon Kılıfı Darbe Emici Şeffaf MagSafe Uyumlu',189.9,null],
+ ['p-lamp','Lumo','Masa Lambası Dokunmatik 3 Renk Modu USB Şarjlı',449.9,null],
+ ['p-shirt','Basic Co','Oversize Pamuklu Tişört Bisiklet Yaka',299.9,399.9],
+ ['p-bag','Atlas','Laptop Sırt Çantası 15.6" Su İtici Kumaş',749.9,null],
+ ['p-cable','Novatek','USB-C Hızlı Şarj Kablosu 2 m Örgülü 60W',129.9,null],
+];
+const tl=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
+document.querySelectorAll('[data-cards]').forEach(g=>{
+  const n=+g.dataset.cards, off=g.dataset.off, mixed=g.dataset.mixed;
+  let pool=off?items.filter(i=>i[4]):items;
+  let h='';
+  for(let k=0;k<n;k++){
+    const [ic,br,t,p,o]=pool[k%pool.length];
+    const out=mixed&&k===7, low=!out&&(k===2||(mixed&&k===5));
+    const tag=o?`<span class="tag off">%${Math.round((1-p/o)*100)}</span>`:(low?'<span class="tag low">Son 3 ürün</span>':'');
+    h+=`<a class="card${out?' out':''}" href="#"><div class="img">${tag}<svg width="44%" height="44%"><use href="#${ic}"/></svg>${out?'<span class="outlbl">Tükendi</span>':''}</div>
+      <div class="body"><div class="title"><b>${br}</b> ${t}</div><div class="price"><strong>${tl(p)}</strong>${o?`<s>${tl(o)}</s>`:''}</div>
+      ${p>=1500?'<div class="ship"><svg width="14" height="14"><use href="#i-truck"/></svg>Kargo bedava</div>':'<div class="ship" style="visibility:hidden">.</div>'}</div></a>`;
+  }
+  g.innerHTML=h;
+});
+document.querySelectorAll('.proto button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.proto button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+  window.scrollTo(0,0);
+});
+</script>
+</body>
+</html>
