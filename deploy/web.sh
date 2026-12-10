@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+#
+# Gönderbi Commerce — Next.js vitrin kurulumu (sunucuda BİR KEZ, root)
+#
+#   sudo bash /var/www/gonderbi-commerce/deploy/web.sh magaza.gonderbi.com
+#
+# Yapar: Node 22 + PM2 (yoksa), web/.env.production, build, PM2 (gonderbi kullanıcısı, port 3000),
+#        iç API sitesi (127.0.0.1:8081), mevcut nginx sitesinde "/" → vitrin yönlendirmesi.
+# Dokunmaz: SSL/certbot satırları, başka nginx siteleri, mevcut Node kurulumu (eskiyse durur).
+# Tekrar çalıştırılabilir. Sonraki güncellemeler: deploy.sh
+#
+set -euo pipefail
+
+DOMAIN="${1:-}"
+APP_DIR="/var/www/gonderbi-commerce"
+APP_USER="gonderbi"
+WEB_PORT=3000
+SITE="/etc/nginx/sites-available/gonderbi-commerce"
+PHP_VERSION="${PHP_VERSION:-$(cat "$APP_DIR/.php-version" 2>/dev/null || echo 8.4)}"
+
+log() { echo -e "\n==> $*"; }
+die() { echo "HATA: $*" >&2; exit 1; }
+
+[[ $EUID -eq 0 ]] || die "root olarak çalıştır (sudo)"
+[[ -n "$DOMAIN" ]] || die "Domain ver: sudo bash deploy/web.sh magaza.gonderbi.com"
+[[ "$DOMAIN" =~ ^[a-z0-9.-]+$ ]] || die "Geçersiz domain: $DOMAIN"
+[[ -f "$APP_DIR/web/package.json" ]] || die "$APP_DIR/web yok — önce deploy.sh ile kodu güncelle"
+[[ -f "$SITE" ]] || die "$SITE yok — önce provision.sh"
+APP_HOME="$(getent passwd "$APP_USER" | cut -d: -f6)"
+[[ -n "$APP_HOME" ]] || die "$APP_USER kullanıcısı yok — önce provision.sh"
+
+as_app() { sudo -u "$APP_USER" -H "$@"; }
+
+# ---------------------------------------------------------------- Node + PM2
+if command -v node >/dev/null 2>&1; then
+  NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+  [[ "$NODE_MAJOR" -ge 20 ]] || die "Sunucudaki Node $(node -v) eski (>=20 gerekli). Başka siteler kullanıyor olabilir; elle güncelle."
+  log "Node $(node -v) mevcut"
+else
+  log "Node 22 kuruluyor (NodeSource)"
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null
+  apt-get install -y nodejs >/dev/null
+fi
+command -v pm2 >/dev/null 2>&1 || { log "PM2 kuruluyor"; npm install -g pm2 >/dev/null; }
+
+# ---------------------------------------------------------------- port kontrolü
+if ss -ltnH "sport = :$WEB_PORT" | grep -q . && ! as_app pm2 describe gonderbi-web >/dev/null 2>&1; then
+  die "Port $WEB_PORT başka bir uygulamada. Boşalt ya da deploy/templates/nginx-web-proxy.conf + bu script'te portu değiştir."
+fi
+
+# ---------------------------------------------------------------- iç API sitesi
+render() {
+  sed -e "s#__DOMAIN__#${DOMAIN}#g" -e "s#__APP_DIR__#${APP_DIR}#g" -e "s#__PHP_VERSION__#${PHP_VERSION}#g" "$1" > "$2"
+}
+log "nginx: iç API (127.0.0.1:8081) + proxy snippet"
+mkdir -p /etc/nginx/snippets
+render "$APP_DIR/deploy/templates/nginx-web-proxy.conf" /etc/nginx/snippets/gonderbi-web-proxy.conf
+render "$APP_DIR/deploy/templates/nginx-internal.conf" /etc/nginx/sites-available/gonderbi-commerce-internal
+ln -sf /etc/nginx/sites-available/gonderbi-commerce-internal /etc/nginx/sites-enabled/gonderbi-commerce-internal
+nginx -t || { rm -f /etc/nginx/sites-enabled/gonderbi-commerce-internal; die "nginx -t başarısız (iç site kaldırıldı)"; }
+systemctl reload nginx
+curl -fsS -o /dev/null "http://127.0.0.1:8081/api/v1/categories" || die "İç API cevap vermiyor: http://127.0.0.1:8081/api/v1/categories"
+
+# ---------------------------------------------------------------- env + build
+ENV_FILE="$APP_DIR/web/.env.production"
+if [[ ! -f "$ENV_FILE" ]]; then
+  log "web/.env.production oluşturuluyor"
+  printf 'API_URL=http://127.0.0.1:8081/api/v1\nNEXT_PUBLIC_SITE_URL=https://%s\n' "$DOMAIN" > "$ENV_FILE"
+  chown "$APP_USER:$APP_USER" "$ENV_FILE"
+fi
+
+log "npm ci + build"
+chown -R "$APP_USER:$APP_USER" "$APP_DIR/web"
+as_app bash -c "cd '$APP_DIR/web' && npm ci --no-audit --no-fund && npm run build"
+
+# ---------------------------------------------------------------- PM2
+log "PM2: gonderbi-web"
+if as_app pm2 describe gonderbi-web >/dev/null 2>&1; then
+  as_app bash -c "cd '$APP_DIR/web' && PORT=$WEB_PORT pm2 reload gonderbi-web --update-env"
+else
+  as_app bash -c "cd '$APP_DIR/web' && PORT=$WEB_PORT pm2 start npm --name gonderbi-web -- start"
+fi
+as_app pm2 save >/dev/null
+pm2 startup systemd -u "$APP_USER" --hp "$APP_HOME" >/dev/null
+for i in $(seq 1 30); do curl -fsS -o /dev/null "http://127.0.0.1:$WEB_PORT/" && break; sleep 1; done
+curl -fsS -o /dev/null "http://127.0.0.1:$WEB_PORT/" || die "Vitrin açılmadı: sudo -u $APP_USER pm2 logs gonderbi-web"
+
+# ---------------------------------------------------------------- public nginx: "/" → vitrin
+if grep -q "gonderbi-web" "$SITE"; then
+  log "nginx sitesi zaten vitrine yönlendiriyor"
+else
+  log "nginx sitesi güncelleniyor (yedek: $SITE.bak-web)"
+  cp -a "$SITE" "$SITE.bak-web"
+  python3 - "$SITE" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+old = """    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+"""
+new = """    # gonderbi-web: Laravel'e kalan yollar; geri kalan her şey Next.js vitrini
+    location = /api/suggest  { include snippets/gonderbi-web-proxy.conf; }
+    location = /api/products { include snippets/gonderbi-web-proxy.conf; }
+    location ~ ^/(admin|api|livewire|filament|css/filament|js/filament|fonts/filament|storage|vendor|up)(/|$) {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location / {
+        include snippets/gonderbi-web-proxy.conf;
+    }
+
+    location @gonderbi_next {
+        include snippets/gonderbi-web-proxy.conf;
+    }
+"""
+if old not in s:
+    sys.exit("Beklenen 'location /' bloğu bulunamadı; site dosyası elle düzenlenmiş. Değişiklik yapılmadı.")
+s = s.replace(old, new)
+s = s.replace("    location = /robots.txt  { access_log off; log_not_found off; }\n", "")
+s = s.replace("try_files $uri /index.php?$query_string;  # Livewire/Filament JS route ile de gelir",
+              "try_files $uri @gonderbi_next;  # api/public'te yoksa vitrin (/_next/...)")
+open(p, "w").write(s)
+PY
+  if nginx -t; then
+    systemctl reload nginx
+  else
+    cp -a "$SITE.bak-web" "$SITE"
+    die "nginx -t başarısız — eski site dosyası geri kondu"
+  fi
+fi
+
+log "Vitrin hazır: https://$DOMAIN  (panel: https://$DOMAIN/admin)"
+echo "Sonraki güncellemeler: sudo bash $APP_DIR/deploy/deploy.sh"

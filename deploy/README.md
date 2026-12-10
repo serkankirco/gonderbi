@@ -85,6 +85,24 @@ sudo bash /var/www/gonderbi-commerce/deploy/deploy.sh
 
 Deploy: bakım modu → composer → migrate → cache → PHP-FPM reload → Horizon restart.
 
+## 6. Vitrin (Next.js) — bir kez
+
+Kod güncellendikten sonra (deploy.sh), sunucuda:
+
+```bash
+sudo bash /var/www/gonderbi-commerce/deploy/web.sh magaza.gonderbi.com
+```
+
+- Node 22 + PM2 kurar (Node yoksa; varsa ve <20 ise durur, başka sitelere dokunmaz).
+- `web/.env.production` oluşturur (`API_URL=http://127.0.0.1:8081/api/v1`), build alır, PM2'de `gonderbi-web` (port 3000, `gonderbi` kullanıcısı) başlatır.
+- İç API sitesi: `127.0.0.1:8081` (sadece sunucu içi).
+- nginx sitesinde `/` → vitrin; `/admin`, `/api`, `/livewire`, `/filament`, `/storage`, `/vendor`, `/up` Laravel'de kalır.
+  Yedek: `/etc/nginx/sites-available/gonderbi-commerce.bak-web`. SSL satırlarına dokunulmaz; `nginx -t` hata verirse yedek geri konur.
+
+Sonraki her güncellemede `deploy.sh` vitrini de build edip `pm2 reload` yapar.
+
+Loglar: `sudo -u gonderbi pm2 logs gonderbi-web`
+
 ## Kontrol listesi
 
 ```bash

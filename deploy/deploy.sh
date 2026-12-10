@@ -33,6 +33,7 @@ if [[ -n "$FROM" && "$(cd "$FROM" && pwd)" != "$APP_DIR" ]]; then
   rsync -a --delete \
     --exclude '.git' --exclude '.php-version' --exclude 'api/vendor' --exclude 'api/node_modules' \
     --exclude 'api/.env' --exclude 'api/storage' --exclude 'api/public/storage' \
+    --exclude 'web/node_modules' --exclude 'web/.next' --exclude 'web/.env.production' \
     "$FROM"/ "$APP_DIR"/
   chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 fi
@@ -67,6 +68,16 @@ artisan filament:optimize
 if grep -q '^SCOUT_DRIVER=meilisearch' .env; then
   echo "==> Arama index ayarları"
   artisan scout:sync-index-settings || echo "UYARI: Meilisearch ayarları güncellenemedi"
+fi
+
+if [[ -f "$APP_DIR/web/package.json" ]] && command -v pm2 >/dev/null 2>&1 \
+   && as_app pm2 describe gonderbi-web >/dev/null 2>&1; then
+  echo "==> Vitrin: npm ci + build + pm2 reload"
+  chown -R "$APP_USER:$APP_USER" "$APP_DIR/web"
+  as_app bash -c "cd '$APP_DIR/web' && npm ci --no-audit --no-fund && npm run build"
+  as_app pm2 reload gonderbi-web --update-env
+else
+  echo "[i] Vitrin kurulu değil (ilk kurulum: deploy/web.sh)"
 fi
 
 echo "==> PHP-FPM reload + Horizon restart"

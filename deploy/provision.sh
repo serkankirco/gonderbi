@@ -151,6 +151,10 @@ render "$APP_DIR/deploy/templates/nginx.conf" /etc/nginx/sites-available/gonderb
 # IPv6 kapalı sunucuda [::]:80 nginx'i düşürür
 [[ -s /proc/net/if_inet6 ]] || sed -i '/listen \[::\]/d' /etc/nginx/sites-available/gonderbi-commerce
 ln -sf /etc/nginx/sites-available/gonderbi-commerce /etc/nginx/sites-enabled/gonderbi-commerce
+mkdir -p /etc/nginx/snippets
+render "$APP_DIR/deploy/templates/nginx-web-proxy.conf" /etc/nginx/snippets/gonderbi-web-proxy.conf
+render "$APP_DIR/deploy/templates/nginx-internal.conf" /etc/nginx/sites-available/gonderbi-commerce-internal
+ln -sf /etc/nginx/sites-available/gonderbi-commerce-internal /etc/nginx/sites-enabled/gonderbi-commerce-internal
 nginx -t
 systemctl reload nginx
 
