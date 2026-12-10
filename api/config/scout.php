@@ -143,7 +143,7 @@ return [
             // Vitrin araması + facet filtreleri (CLAUDE.md §2). Değişince: php artisan scout:sync-index-settings
             'products' => [
                 'searchableAttributes' => ['title', 'brand', 'category', 'colors', 'model_code', 'gtin'],
-                'filterableAttributes' => ['category_ids', 'brand_id', 'brand', 'price_min', 'in_stock', 'colors', 'sizes', 'status'],
+                'filterableAttributes' => ['category_ids', 'brand_id', 'brand', 'price_min', 'in_stock', 'colors', 'sizes', 'status', 'has_discount'],
                 'sortableAttributes' => ['price_min', 'created_at'],
                 'typoTolerance' => ['disableOnAttributes' => ['gtin', 'model_code']],
                 'faceting' => ['maxValuesPerFacet' => 200, 'sortFacetValuesBy' => ['*' => 'count']],

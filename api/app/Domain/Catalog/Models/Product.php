@@ -96,6 +96,28 @@ class Product extends Model
         return $query->with(['brand:id,name', 'category:id,name,slug,path', 'variants', 'productImages']);
     }
 
+    /**
+     * Vitrin fiyat/stok özeti (aktif varyantlardan). Para string decimal.
+     *
+     * @return array{price_min:?string,compare_at_price:?string,in_stock:bool,low_stock:bool,stock:int}
+     */
+    public function priceSummary(): array
+    {
+        $active = $this->variants->where('is_active', true);
+        $cheapest = $active->filter(fn ($v) => $v->price !== null)->sortBy(fn ($v) => (float) $v->price)->first();
+        $stock = (int) $active->sum('stock_cached');
+        $compare = $cheapest?->compare_at_price !== null && (float) $cheapest->compare_at_price > (float) $cheapest->price
+            ? (string) $cheapest->compare_at_price : null;
+
+        return [
+            'price_min' => $cheapest?->price !== null ? (string) $cheapest->price : null,
+            'compare_at_price' => $compare,
+            'in_stock' => $active->where('stock_cached', '>', 0)->isNotEmpty(),
+            'low_stock' => $stock >= 1 && $stock <= 3,
+            'stock' => $stock,
+        ];
+    }
+
     /** @return array<string,mixed> Meilisearch belgesi (facet: kategori ağacı, marka, fiyat, renk, beden) */
     public function toSearchableArray(): array
     {
@@ -121,6 +143,9 @@ class Product extends Model
             'colors' => $options('renk'),
             'sizes' => $options('beden'),
             'image' => $this->coverUrl(),
+            'compare_at_price' => ($s = $this->priceSummary())['compare_at_price'] !== null ? (float) $s['compare_at_price'] : null,
+            'has_discount' => $s['compare_at_price'] !== null,
+            'low_stock' => $s['low_stock'],
             'created_at' => $this->created_at?->getTimestamp(),
         ];
     }
