@@ -99,19 +99,18 @@ for i in $(seq 1 30); do curl -fsS -o /dev/null "http://127.0.0.1:$WEB_PORT/" &&
 curl -fsS -o /dev/null "http://127.0.0.1:$WEB_PORT/" || die "Vitrin açılmadı: sudo -u $APP_USER pm2 logs gonderbi-web"
 
 # ---------------------------------------------------------------- public nginx: "/" → vitrin
-if grep -q "gonderbi-web" "$SITE"; then
-  log "nginx sitesi zaten vitrine yönlendiriyor"
-else
-  log "nginx sitesi güncelleniyor (yedek: $SITE.bak-web)"
-  cp -a "$SITE" "$SITE.bak-web"
-  python3 - "$SITE" <<'PY'
-import sys
-p = sys.argv[1]; s = open(p).read()
+# İdempotent: eksik parçaları ekler; değişiklik yoksa dosyaya dokunmaz.
+cp -a "$SITE" "$SITE.bak-web.tmp"
+set +e
+python3 - "$SITE" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read(); orig = s
 old = """    location / {
         try_files $uri $uri/ /index.php?$query_string;
     }
 """
 new = """    # gonderbi-web: Laravel'e kalan yollar; geri kalan her şey Next.js vitrini
+    location ^~ /_next/      { include snippets/gonderbi-web-proxy.conf; }
     location = /api/suggest  { include snippets/gonderbi-web-proxy.conf; }
     location = /api/products { include snippets/gonderbi-web-proxy.conf; }
     location ~ ^/(admin|api|livewire|filament|css/filament|js/filament|fonts/filament|storage|vendor|up)(/|$) {
@@ -126,14 +125,30 @@ new = """    # gonderbi-web: Laravel'e kalan yollar; geri kalan her şey Next.js
         include snippets/gonderbi-web-proxy.conf;
     }
 """
-if old not in s:
-    sys.exit("Beklenen 'location /' bloğu bulunamadı; site dosyası elle düzenlenmiş. Değişiklik yapılmadı.")
-s = s.replace(old, new)
-s = s.replace("    location = /robots.txt  { access_log off; log_not_found off; }\n", "")
-s = s.replace("try_files $uri /index.php?$query_string;  # Livewire/Filament JS route ile de gelir",
-              "try_files $uri @gonderbi_next;  # api/public'te yoksa vitrin (/_next/...)")
+if "gonderbi-web:" not in s:
+    if old not in s:
+        sys.exit("Beklenen 'location /' bloğu bulunamadı; site dosyası elle düzenlenmiş. Değişiklik yapılmadı.")
+    s = s.replace(old, new)
+# Next statikleri (CSS/JS) statik-dosya regex'ine düşmesin (eski kurulumlar)
+if "location ^~ /_next/" not in s:
+    s = s.replace("    location = /api/suggest ",
+                  "    location ^~ /_next/      { include snippets/gonderbi-web-proxy.conf; }\n    location = /api/suggest ")
+s = re.sub(r"\n[ \t]*location = /robots\.txt[^\n]*", "", s)
+s = re.sub(r"try_files \$uri /index\.php\?\$query_string;[^\n]*",
+           "try_files $uri @gonderbi_next;  # api/public'te yoksa vitrin", s)
+if s == orig:
+    sys.exit(3)
 open(p, "w").write(s)
 PY
+rc=$?
+set -e
+if [[ $rc -eq 3 ]]; then
+  rm -f "$SITE.bak-web.tmp"; log "nginx sitesi güncel"
+elif [[ $rc -ne 0 ]]; then
+  rm -f "$SITE.bak-web.tmp"; die "nginx sitesi güncellenemedi (dosya değişmedi)"
+else
+  mv "$SITE.bak-web.tmp" "$SITE.bak-web"
+  log "nginx sitesi güncellendi (yedek: $SITE.bak-web)"
   if nginx -t; then
     systemctl reload nginx
   else
