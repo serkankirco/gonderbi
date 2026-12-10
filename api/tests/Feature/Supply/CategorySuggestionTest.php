@@ -183,4 +183,31 @@ class CategorySuggestionTest extends TestCase
         Livewire::test(ListCategoryMaps::class)->callAction('suggest');
         $this->assertCount(1, self::$calls);
     }
+
+    public function test_adopt_copies_supplier_tree_and_skips_mapped(): void
+    {
+        $existing = Category::findOrCreatePath('Elektronik');
+        $a = CategoryMap::create(['supplier_id' => $this->supplier->id, 'source_path' => 'Elektronik > Kulaklık']);
+        $b = CategoryMap::create(['supplier_id' => $this->supplier->id, 'source_path' => 'Elektronik > Kulaklık > Bluetooth']);
+        $mapped = CategoryMap::create(['supplier_id' => $this->supplier->id, 'source_path' => 'Diğer', 'category_id' => $existing->id]);
+        $p = $this->productIn($b, 'Kulaklık X');
+
+        $this->seed(RoleSeeder::class);
+        $this->actingAs(tap(User::factory()->create())->assignRole('admin'));
+
+        Livewire::test(ListCategoryMaps::class)
+            ->callAction('adopt', ['supplier_id' => $this->supplier->id, 'auto' => true])
+            ->assertHasNoActionErrors();
+
+        $leaf = Category::where('slug', 'bluetooth')->firstOrFail();
+        $this->assertSame('Elektronik > Kulaklık > Bluetooth', $leaf->breadcrumb());
+        $this->assertSame($existing->id, $leaf->parent->parent_id, 'mevcut kök yeniden kullanılır');
+        $this->assertSame($leaf->parent_id, $a->fresh()->category_id);
+        $this->assertSame($leaf->id, $b->fresh()->category_id);
+        $this->assertNotNull($b->fresh()->confirmed_at);
+        $this->assertSame($existing->id, $mapped->fresh()->category_id);
+        $this->assertSame($leaf->id, $p->fresh()->category_id);
+        $this->assertTrue($this->supplier->fresh()->adopt_categories);
+        $this->assertSame(1, Category::where('slug', 'elektronik')->count());
+    }
 }

@@ -144,6 +144,19 @@ class CategoryMapsTable
                                 ->body("{$products} ürünün kategorisi güncellendi.")->send();
                         })
                         ->deselectRecordsAfterCompletion(),
+                    BulkAction::make('adopt')
+                        ->label('Aynen bizim kategori yap')
+                        ->icon(Heroicon::OutlinedArrowDownTray)
+                        ->requiresConfirmation()
+                        ->modalDescription('Seçilen tedarikçi kategorileri aynı isim ve hiyerarşiyle bizim ağaca açılıp eşlenir.')
+                        ->action(function (Collection $records) {
+                            $svc = app(CategoryMapService::class);
+                            $products = $records->sum(fn (CategoryMap $m) => $svc->adopt($m, auth()->id()));
+                            self::paths(true);
+                            Notification::make()->success()->title("{$records->count()} kategori aktarıldı")
+                                ->body("{$products} ürünün kategorisi güncellendi.")->send();
+                        })
+                        ->deselectRecordsAfterCompletion(),
                     BulkAction::make('assign')
                         ->label('Seçilenleri kategoriye ata')
                         ->schema([CategoryMapForm::categorySelect('category_id')->required()])

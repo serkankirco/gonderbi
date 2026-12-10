@@ -16,6 +16,7 @@ use App\Domain\Supply\Models\AttributeMap;
 use App\Domain\Supply\Models\CategoryMap;
 use App\Domain\Supply\Models\Supplier;
 use App\Domain\Supply\Models\SupplierOffer;
+use App\Domain\Supply\Services\CategoryMapService;
 use App\Domain\Supply\Services\OptionNormalizer;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -304,6 +305,10 @@ class OfferUpserter
 
         return $this->categoryCache[$path] ??= (function () use ($path) {
             $map = CategoryMap::firstOrCreate(['supplier_id' => $this->supplier->id, 'source_path' => $path]);
+
+            if ($map->category_id === null && $this->supplier->adopt_categories) {
+                app(CategoryMapService::class)->adopt($map, null);
+            }
 
             return ['map' => $map->id, 'category' => $map->category_id];
         })();

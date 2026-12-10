@@ -46,6 +46,32 @@ class CategoryMapService
         });
     }
 
+    /** Tedarikçi kategori yolunu bizim ağaçta aynen açar ve eşler. */
+    public function adopt(CategoryMap $map, ?int $userId): int
+    {
+        return DB::transaction(fn () => $this->confirm($map, Category::findOrCreatePath($map->source_path)->id, $userId));
+    }
+
+    /**
+     * Eşlenmemiş tüm tedarikçi kategorilerini aynen al.
+     *
+     * @return array{maps:int,products:int}
+     */
+    public function adoptAll(?int $supplierId, ?int $userId): array
+    {
+        $maps = 0;
+        $products = 0;
+        CategoryMap::whereNull('category_id')
+            ->when($supplierId, fn ($q) => $q->where('supplier_id', $supplierId))
+            ->orderBy('id')
+            ->each(function (CategoryMap $map) use ($userId, &$maps, &$products) {
+                $products += $this->adopt($map, $userId);
+                $maps++;
+            });
+
+        return ['maps' => $maps, 'products' => $products];
+    }
+
     private function apply(int $mapId, int $categoryId, ?int $oldCategoryId): int
     {
         $productIds = ProductVariant::select('product_id')->whereIn(

@@ -37,6 +37,9 @@ class SupplierForm
                 Toggle::make('is_active')
                     ->label('Aktif')
                     ->default(true),
+                Toggle::make('adopt_categories')
+                    ->label('Feed kategorilerini aynen kullan')
+                    ->helperText('Açıkken feed\'deki yeni kategoriler bizim kategori ağacına aynen açılır ve otomatik eşlenir.'),
                 KeyValue::make('contact')
                     ->label('İletişim')
                     ->keyLabel('Alan')

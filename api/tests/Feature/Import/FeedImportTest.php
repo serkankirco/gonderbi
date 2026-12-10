@@ -221,6 +221,17 @@ class FeedImportTest extends TestCase
         $this->assertSame($cat->id, $product->category_id);
     }
 
+    public function test_adopt_categories_creates_and_maps_on_import(): void
+    {
+        $this->feed->supplier->update(['adopt_categories' => true]);
+        $this->import();
+
+        $this->assertSame(0, CategoryMap::whereNull('category_id')->count());
+        $this->assertSame(0, Product::whereNull('category_id')->count());
+        $product = SupplierOffer::where('supplier_sku', 'HS6351-5785')->first()->variant->product;
+        $this->assertSame('Projeksiyon', $product->category->breadcrumb());
+    }
+
     public function test_concurrent_run_on_same_feed_is_refused(): void
     {
         ImportRun::create(['supplier_feed_id' => $this->feed->id, 'type' => ImportType::Full, 'status' => ImportStatus::Running]);

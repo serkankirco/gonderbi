@@ -12,13 +12,14 @@ class Supplier extends Model
     use HasFactory;
 
     protected $fillable = [
-        'name', 'contact', 'order_channel', 'payment_term_days', 'sla_hours', 'min_stock_threshold', 'is_active',
+        'name', 'contact', 'order_channel', 'payment_term_days', 'sla_hours', 'min_stock_threshold', 'is_active', 'adopt_categories',
     ];
 
     protected $casts = [
         'contact' => 'array',
         'order_channel' => OrderChannel::class,
         'is_active' => 'boolean',
+        'adopt_categories' => 'boolean',
     ];
 
     protected $attributes = ['contact' => '{}'];
