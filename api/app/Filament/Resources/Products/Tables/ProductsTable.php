@@ -36,7 +36,7 @@ class ProductsTable
             ->defaultSort('id', 'desc')
             ->columns([
                 ImageColumn::make('cover')->label('')
-                    ->state(fn (Product $r) => $r->coverUrl())
+                    ->state(fn (Product $r) => $r->coverUrl(fallback: true))
                     ->imageSize(48)
                     ->extraImgAttributes(['loading' => 'lazy', 'style' => 'object-fit:contain;background:#fff;border-radius:6px']),
                 TextColumn::make('title')->label('Ürün')

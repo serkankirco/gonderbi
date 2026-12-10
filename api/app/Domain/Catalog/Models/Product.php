@@ -63,14 +63,16 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('position');
     }
 
-    /** İşlenmiş ilk görsel (vitrin/admin küçük resim) */
-    public function coverUrl(string $size = 'thumb'): ?string
+    /**
+     * İşlenmiş ilk görsel (vitrin/admin küçük resim).
+     * $fallback: henüz işlenmemişse tedarikçi URL'si (sadece admin önizleme; vitrin kullanmaz).
+     */
+    public function coverUrl(string $size = 'thumb', bool $fallback = false): ?string
     {
-        $img = $this->relationLoaded('productImages')
-            ? $this->productImages->firstWhere('status', ProductImage::DONE)
-            : $this->productImages()->where('status', ProductImage::DONE)->first();
+        $images = $this->relationLoaded('productImages') ? $this->productImages : $this->productImages()->get();
+        $done = $images->firstWhere('status', ProductImage::DONE);
 
-        return $img?->url($size);
+        return $done?->url($size) ?? ($fallback ? $images->first()?->source_url : null);
     }
 
     public function variants(): HasMany
